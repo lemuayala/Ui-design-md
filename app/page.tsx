@@ -7,6 +7,7 @@ import { CenterPanel } from '@/components/playground/CenterPanel'
 import { RightPanel } from '@/components/playground/RightPanel'
 import { PanelLeftOpen, PanelRightOpen, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { TopHeader } from '@/components/playground/TopHeader'
 
 export default function UIForgePage() {
   // On mobile, only one panel is visible at a time
@@ -14,7 +15,10 @@ export default function UIForgePage() {
 
   return (
     <PlaygroundProvider>
-      <div className="flex h-screen w-screen overflow-hidden bg-background text-foreground font-sans">
+      <div className="flex flex-col h-screen w-screen overflow-hidden bg-background text-foreground font-sans">
+        <TopHeader />
+        {/* ── Three-panel row ── */}
+        <div className="flex flex-1 min-h-0 overflow-hidden">
         {/* ── Left panel ── */}
         {/* Desktop: always visible */}
         <div className="hidden lg:flex lg:w-[220px] xl:w-[240px] shrink-0 flex-col h-full">
@@ -80,6 +84,7 @@ export default function UIForgePage() {
             </div>
           </div>
         )}
+        </div>{/* end three-panel row */}
       </div>
     </PlaygroundProvider>
   )
