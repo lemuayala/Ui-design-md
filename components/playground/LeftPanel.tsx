@@ -49,15 +49,15 @@ export function LeftPanel() {
   }, {})
 
   return (
-    <aside className="flex flex-col h-full bg-panel-bg border-r border-panel-border overflow-hidden">
+    <aside className="flex flex-col h-full glass-panel border-r overflow-hidden">
       {/* Header */}
-      <div className="flex items-center gap-2.5 px-4 py-3.5 border-b border-panel-border bg-panel-header shrink-0">
+      <div className="flex items-center gap-2.5 px-4 py-3.5 border-b border-panel-border glass-header shrink-0">
         <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center shadow-sm glow-primary">
           <Zap className="w-3.5 h-3.5 text-primary-foreground fill-primary-foreground" />
         </div>
         <div>
-          <p className="text-xs font-bold text-foreground leading-none tracking-tight">UIForge</p>
-          <p className="text-[10px] text-muted-foreground mt-0.5 leading-none">9 presets · 8 UI types</p>
+          <p className="text-xs font-bold text-foreground leading-none tracking-tight">Library</p>
+          <p className="text-[10px] text-muted-foreground mt-1 leading-none">{PRESETS.length} presets · {UI_TYPES.length} UI types</p>
         </div>
       </div>
 
@@ -78,12 +78,13 @@ export function LeftPanel() {
                 return (
                   <button
                     key={preset.id}
+                    type="button"
                     onClick={() => setPreset(preset.id)}
                     className={cn(
-                      'w-full flex items-center gap-3 px-2 py-2.5 rounded-lg text-left transition-all duration-150 group',
+                      'w-full flex items-center gap-3 px-2 py-2 rounded-lg text-left transition-all duration-150 group focus-ring',
                       isActive
-                        ? 'bg-primary/10 text-foreground'
-                        : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
+                        ? 'bg-primary/12 text-foreground shadow-[inset_0_0_0_1px_color-mix(in_oklch,var(--primary)_30%,transparent)]'
+                        : 'text-muted-foreground hover:bg-white/[0.05] hover:text-foreground',
                     )}
                     aria-label={`Select ${preset.name} preset`}
                     aria-pressed={isActive}
@@ -126,12 +127,13 @@ export function LeftPanel() {
               return (
                 <button
                   key={uiType.id}
+                  type="button"
                   onClick={() => setUIType(uiType.id)}
                   className={cn(
-                    'flex flex-col items-center gap-1.5 p-2.5 rounded-xl border text-center transition-all duration-150 group',
+                    'flex flex-col items-center gap-1.5 p-2.5 rounded-xl border text-center transition-all duration-150 group focus-ring card-interactive',
                     isActive
                       ? 'bg-primary/10 border-primary/35 text-foreground shadow-sm'
-                      : 'bg-secondary/30 border-panel-border text-muted-foreground hover:bg-secondary hover:border-border hover:text-foreground',
+                      : 'bg-white/[0.025] border-panel-border text-muted-foreground hover:bg-white/[0.05] hover:text-foreground',
                   )}
                   aria-label={`Select ${uiType.name} UI type`}
                   aria-pressed={isActive}
@@ -151,10 +153,10 @@ export function LeftPanel() {
       </div>
 
       {/* Footer: current preset summary */}
-      <div className="px-3 py-2.5 border-t border-panel-border bg-panel-header shrink-0">
+      <div className="px-3 py-2.5 border-t border-panel-border glass-header shrink-0">
         <div className="flex items-center gap-2">
           <span
-            className="w-2 h-2 rounded-full shrink-0"
+            className="w-2 h-2 rounded-full shrink-0 ring-1 ring-white/10"
             style={{ background: state.preset.accentColor }}
             aria-hidden="true"
           />

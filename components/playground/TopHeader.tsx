@@ -1,40 +1,94 @@
 'use client'
 
-import { Zap, Layers, Cpu, Sparkles } from 'lucide-react'
-import { PRESETS } from '@/lib/presets'
-import { UI_TYPES } from '@/lib/ui-types'
+import { Zap, Globe, FileCode2, Palette, Github } from 'lucide-react'
+import { usePlayground, type CenterView } from '@/lib/playground-context'
+import { cn } from '@/lib/utils'
 
-const STATS = [
-  { icon: Layers, value: `${PRESETS.length}`, label: 'Presets' },
-  { icon: Cpu, value: `${UI_TYPES.length}`, label: 'UI Types' },
-  { icon: Sparkles, value: '6', label: 'Tech Stacks' },
+const VIEW_TABS: {
+  id: CenterView
+  label: string
+  hint: string
+  icon: React.ComponentType<{ className?: string }>
+}[] = [
+  { id: 'browser',  label: 'Browser',   hint: 'Live preview en marco activo', icon: Globe },
+  { id: 'markdown', label: 'DESIGN.md', hint: 'Prompt premium para tu agente', icon: FileCode2 },
+  { id: 'tokens',   label: 'Tokens',    hint: 'CSS vars + paleta + WCAG',     icon: Palette },
 ]
 
 export function TopHeader() {
+  const { view, setView, state } = usePlayground()
+
   return (
-    <header className="hidden lg:flex items-center justify-between px-5 py-2.5 border-b border-panel-border bg-panel-header shrink-0">
-      {/* Logo + tagline */}
-      <div className="flex items-center gap-3">
-        <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center shadow-sm glow-primary">
-          <Zap className="w-3.5 h-3.5 text-primary-foreground fill-primary-foreground" />
+    <header className="hidden lg:flex items-center justify-between gap-4 px-5 py-2.5 border-b border-panel-border glass-header shrink-0 relative z-10">
+      <div className="flex items-center gap-3 shrink-0">
+        <div className="w-8 h-8 rounded-xl bg-primary flex items-center justify-center shadow-sm glow-primary">
+          <Zap className="w-4 h-4 text-primary-foreground fill-primary-foreground" />
         </div>
         <div>
           <p className="text-sm font-bold text-foreground tracking-tight leading-none">UIForge</p>
-          <p className="text-[10px] text-muted-foreground mt-0.5 leading-none">
-            Design system playground &mdash; pick a preset, pick a UI type, get a prompt.
+          <p className="text-[10px] text-muted-foreground mt-1 leading-none">
+            Premium DESIGN.md generator · live preview
           </p>
         </div>
       </div>
 
-      {/* Stats */}
-      <div className="flex items-center gap-5">
-        {STATS.map(({ icon: Icon, value, label }) => (
-          <div key={label} className="flex items-center gap-1.5">
-            <Icon className="w-3.5 h-3.5 text-muted-foreground/60" aria-hidden="true" />
-            <span className="text-xs font-semibold text-foreground tabular-nums">{value}</span>
-            <span className="text-[10px] text-muted-foreground/60">{label}</span>
-          </div>
-        ))}
+      <nav
+        role="tablist"
+        aria-label="Vista activa del centro"
+        className="flex items-center gap-1 rounded-xl border border-white/5 bg-white/[0.04] p-1 backdrop-blur"
+      >
+        {VIEW_TABS.map((t) => {
+          const Icon = t.icon
+          const active = view === t.id
+          return (
+            <button
+              key={t.id}
+              role="tab"
+              type="button"
+              aria-selected={active}
+              aria-controls={`view-${t.id}`}
+              title={t.hint}
+              onClick={() => setView(t.id)}
+              className={cn(
+                'group flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-semibold transition-all focus-ring',
+                active
+                  ? 'bg-foreground/[0.08] text-foreground shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-white/[0.04]',
+              )}
+            >
+              <Icon className={cn('w-3.5 h-3.5 transition-colors', active ? 'text-primary' : 'group-hover:text-foreground')} />
+              {t.label}
+            </button>
+          )
+        })}
+      </nav>
+
+      <div className="flex items-center gap-3 shrink-0">
+        <div
+          className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/5 bg-white/[0.03] backdrop-blur-sm"
+          aria-label="Preset y tipo de UI activo"
+        >
+          <span
+            className="w-2 h-2 rounded-full ring-1 ring-white/15"
+            style={{ background: state.preset.accentColor }}
+            aria-hidden
+          />
+          <span className="text-[11px] font-semibold text-foreground tabular-nums">
+            {state.preset.name}
+          </span>
+          <span className="text-[10px] text-muted-foreground/50">·</span>
+          <span className="text-[11px] text-muted-foreground">{state.uiType.name}</span>
+        </div>
+
+        <a
+          href="https://github.com"
+          target="_blank"
+          rel="noreferrer"
+          className="p-2 rounded-lg border border-white/5 bg-white/[0.03] text-muted-foreground hover:text-foreground hover:bg-white/[0.06] transition-colors"
+          aria-label="GitHub"
+        >
+          <Github className="w-4 h-4" />
+        </a>
       </div>
     </header>
   )
