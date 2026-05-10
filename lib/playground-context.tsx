@@ -3,15 +3,28 @@
 import { createContext, useContext, useState, useCallback, type ReactNode } from 'react'
 import { PRESETS, type TechStack } from './presets'
 import { UI_TYPES } from './ui-types'
+import {
+  DEFAULT_BRAND,
+  DEFAULT_LIVE,
+  type BrandTokens,
+  type LiveParameters,
+} from './parameters'
 import type { PlaygroundState } from './prompt-generator'
+
+export type CenterView = 'browser' | 'markdown' | 'tokens'
 
 interface PlaygroundContextValue {
   state: PlaygroundState
+  view: CenterView
+  setView: (v: CenterView) => void
   setPreset: (id: string) => void
   setUIType: (id: string) => void
   setTechStack: (stack: TechStack) => void
   setOverride: (key: keyof PlaygroundState['overrides'], value: string) => void
+  setBrand: <K extends keyof BrandTokens>(key: K, value: BrandTokens[K]) => void
+  setLive: <K extends keyof LiveParameters>(key: K, value: LiveParameters[K]) => void
   resetOverrides: () => void
+  resetAll: () => void
 }
 
 const defaultOverrides: PlaygroundState['overrides'] = {
@@ -25,18 +38,32 @@ const defaultOverrides: PlaygroundState['overrides'] = {
 
 const PlaygroundContext = createContext<PlaygroundContextValue | null>(null)
 
-export function PlaygroundProvider({ children }: { children: ReactNode }) {
+export function PlaygroundProvider({
+  children,
+  initialView = 'browser',
+}: {
+  children: ReactNode
+  initialView?: CenterView
+}) {
   const [state, setState] = useState<PlaygroundState>({
     preset: PRESETS[0],
     uiType: UI_TYPES[0],
     techStack: 'next',
     overrides: { ...defaultOverrides },
+    brand: { ...DEFAULT_BRAND },
+    live: { ...DEFAULT_LIVE },
   })
+  const [view, setView] = useState<CenterView>(initialView)
 
   const setPreset = useCallback((id: string) => {
     const preset = PRESETS.find((p) => p.id === id)
     if (preset) {
-      setState((prev) => ({ ...prev, preset, overrides: { ...defaultOverrides } }))
+      setState((prev) => ({
+        ...prev,
+        preset,
+        overrides: { ...defaultOverrides },
+        live: { ...DEFAULT_LIVE },
+      }))
     }
   }, [])
 
@@ -56,13 +83,48 @@ export function PlaygroundProvider({ children }: { children: ReactNode }) {
     [],
   )
 
+  const setBrand = useCallback(
+    <K extends keyof BrandTokens>(key: K, value: BrandTokens[K]) => {
+      setState((prev) => ({ ...prev, brand: { ...prev.brand, [key]: value } }))
+    },
+    [],
+  )
+
+  const setLive = useCallback(
+    <K extends keyof LiveParameters>(key: K, value: LiveParameters[K]) => {
+      setState((prev) => ({ ...prev, live: { ...prev.live, [key]: value } }))
+    },
+    [],
+  )
+
   const resetOverrides = useCallback(() => {
     setState((prev) => ({ ...prev, overrides: { ...defaultOverrides } }))
   }, [])
 
+  const resetAll = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      overrides: { ...defaultOverrides },
+      brand: { ...DEFAULT_BRAND },
+      live: { ...DEFAULT_LIVE },
+    }))
+  }, [])
+
   return (
     <PlaygroundContext.Provider
-      value={{ state, setPreset, setUIType, setTechStack, setOverride, resetOverrides }}
+      value={{
+        state,
+        view,
+        setView,
+        setPreset,
+        setUIType,
+        setTechStack,
+        setOverride,
+        setBrand,
+        setLive,
+        resetOverrides,
+        resetAll,
+      }}
     >
       {children}
     </PlaygroundContext.Provider>
