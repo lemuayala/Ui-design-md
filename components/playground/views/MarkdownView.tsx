@@ -5,6 +5,7 @@ import { usePlayground } from '@/lib/playground-context'
 import { generatePrompt, generateShortPrompt } from '@/lib/prompt-generator'
 import { downloadText } from '@/lib/preview-export'
 import { Copy, Check, Download } from 'lucide-react'
+import { ViewChrome } from '@/components/playground/view-chrome'
 import { cn } from '@/lib/utils'
 
 export function MarkdownView() {
@@ -27,10 +28,12 @@ export function MarkdownView() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between gap-2 px-4 py-2 border-b border-panel-border glass-header shrink-0">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">DESIGN.md</span>
-          <span className="text-[10px] text-muted-foreground/50 tabular-nums">
+      <ViewChrome className="px-3 sm:px-4">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            DESIGN.md
+          </span>
+          <span className="text-[11px] text-muted-foreground/50 tabular-nums">
             {md.length.toLocaleString()} chars
           </span>
         </div>
@@ -38,7 +41,7 @@ export function MarkdownView() {
           <button
             type="button"
             onClick={() => copy(short, setCopiedShort)}
-            className="flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground transition-colors"
+            className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
           >
             {copiedShort ? (
               <Check className="w-3 h-3 text-emerald-400" />
@@ -56,7 +59,7 @@ export function MarkdownView() {
                 'text/markdown',
               )
             }
-            className="flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground transition-colors"
+            className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
           >
             <Download className="w-3 h-3" />
             Descargar .md
@@ -65,7 +68,7 @@ export function MarkdownView() {
             type="button"
             onClick={() => copy(md, setCopied)}
             className={cn(
-              'flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[10px] font-bold transition-opacity',
+              'flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-bold transition-opacity',
               copied
                 ? 'bg-emerald-500/15 text-emerald-300'
                 : 'bg-primary text-primary-foreground hover:opacity-90',
@@ -75,36 +78,36 @@ export function MarkdownView() {
             {copied ? 'Copiado' : 'Copiar todo'}
           </button>
         </div>
-      </div>
+      </ViewChrome>
 
-      <div className="grid flex-1 min-h-0 grid-cols-1 lg:grid-cols-[1fr_minmax(280px,360px)]">
-        <pre className="overflow-auto px-5 py-4 font-mono text-[11px] leading-relaxed text-foreground/90 whitespace-pre-wrap break-words border-r border-panel-border bg-black/20">
+      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[1fr_minmax(280px,360px)]">
+        <pre className="overflow-auto px-5 py-4 font-mono text-[11px] leading-relaxed text-foreground/90 whitespace-pre-wrap break-words border-r border-border bg-muted/50">
           {md}
         </pre>
 
-        <aside className="overflow-auto p-4 space-y-4 glass-header">
+        <aside className="overflow-auto p-4 space-y-4 ">
           <section>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
               Quick prompt
             </p>
-            <p className="text-[11px] text-muted-foreground leading-relaxed bg-secondary/40 rounded-lg p-2.5 border border-panel-border line-clamp-[12]">
+            <p className="text-[11px] text-muted-foreground leading-relaxed bg-secondary/40 rounded-lg p-2.5 border border-border line-clamp-[12]">
               {short}
             </p>
           </section>
 
           <section>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
-              Cómo usar
+            <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
+              How to use
             </p>
             <ol className="space-y-1 text-[11px] text-muted-foreground leading-relaxed">
-              <li>1. Ajusta los controles del panel derecho.</li>
-              <li>2. El DESIGN.md se actualiza al instante.</li>
-              <li>3. Copia o descarga y pásaselo a tu agente.</li>
+              <li>1. Adjust the right panel controls.</li>
+              <li>2. The DESIGN.md updates instantly.</li>
+              <li>3. Copy or download and pass it to your agent.</li>
             </ol>
           </section>
 
           <section>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
               Stack actual
             </p>
             <ul className="text-[11px] text-muted-foreground space-y-0.5">

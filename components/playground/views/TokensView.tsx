@@ -5,6 +5,7 @@ import { usePlayground } from '@/lib/playground-context'
 import { resolveTokens } from '@/lib/prompt-generator'
 import { hexToOklch, formatOklch, contrastRatio } from '@/lib/color'
 import { Copy, Check } from 'lucide-react'
+import { ViewChrome } from '@/components/playground/view-chrome'
 
 function buildCssVars(brandName: string, t: ReturnType<typeof resolveTokens>): string {
   const okl = (h: string) => {
@@ -69,28 +70,28 @@ export function TokensView() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between gap-2 px-4 py-2 border-b border-panel-border glass-header shrink-0">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+      <ViewChrome className="px-3 sm:px-4">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
           Tokens · CSS variables
         </span>
         <button
           type="button"
           onClick={copy}
-          className="flex items-center gap-1.5 rounded-md bg-primary px-2.5 py-1 text-[10px] font-bold text-primary-foreground hover:opacity-90 transition-opacity"
+          className="flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-[11px] font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
         >
-          {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+          {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
           {copied ? 'Copiado' : 'Copiar CSS'}
         </button>
-      </div>
+      </ViewChrome>
 
       <div className="grid flex-1 min-h-0 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(280px,360px)]">
-        <pre className="overflow-auto px-5 py-4 font-mono text-[11px] leading-relaxed text-foreground/90 whitespace-pre-wrap break-words border-r border-panel-border bg-black/20">
+        <pre className="overflow-auto px-5 py-4 font-mono text-[11px] leading-relaxed text-foreground/90 whitespace-pre-wrap break-words border-r border-border bg-muted/50">
           {css}
         </pre>
 
-        <aside className="overflow-auto p-4 space-y-4 glass-header">
+        <aside className="overflow-auto p-4 space-y-4 ">
           <section>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-2">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-2">
               Paleta
             </p>
             <ul className="space-y-1.5">
@@ -100,7 +101,7 @@ export function TokensView() {
                 return (
                   <li
                     key={s.role}
-                    className="flex items-center gap-2 rounded-md border border-panel-border bg-secondary/30 px-2 py-1.5"
+                    className="flex items-center gap-2 rounded-md border border-border bg-secondary/30 px-2 py-1.5"
                   >
                     <span
                       aria-hidden
@@ -109,15 +110,15 @@ export function TokensView() {
                     />
                     <div className="flex-1 min-w-0">
                       <p className="text-[11px] font-medium leading-none truncate">{s.role}</p>
-                      <p className="text-[9px] text-muted-foreground font-mono leading-none mt-1">
+                      <p className="text-[11px] text-muted-foreground font-mono leading-none mt-1">
                         {s.hex}
                       </p>
                     </div>
                     <span
                       className={
                         aa
-                          ? 'rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-bold text-emerald-300 tabular-nums'
-                          : 'rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold text-amber-300 tabular-nums'
+                          ? 'rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[11px] font-bold text-emerald-300 tabular-nums'
+                          : 'rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[11px] font-bold text-amber-300 tabular-nums'
                       }
                       title={aa ? 'Cumple WCAG AA' : 'Por debajo de WCAG AA'}
                     >
@@ -130,8 +131,8 @@ export function TokensView() {
           </section>
 
           <section>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-2">
-              Tipografía
+            <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-2">
+              Typography
             </p>
             <p className="text-sm font-bold" style={{ fontFamily: tokens.fontHeading }}>
               Heading · {tokens.fontHeading.split(',')[0]}
