@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────────────────────
 //  parameters.ts
-//  Catálogo de los 18 parámetros editables + 4 sliders en vivo.
+//  Catalog of the 18 editable parameters + 4 live sliders.
 //  Es la fuente de verdad para PlaygroundContext, RightPanel y prompt-generator.
 // ─────────────────────────────────────────────────────────────────────────────
 

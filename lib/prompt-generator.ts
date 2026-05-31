@@ -235,7 +235,7 @@ ${colorRow('Error', t.error, 'Destructive state')}
 
 ---
 
-## 6. Components (mínimos para *${uiType.name}*)
+## 6. Components (minimum for *${uiType.name}*)
 
 ${tonedComponents}
 
@@ -255,9 +255,9 @@ ${getPresetSpecificRules(preset.id)}
 | Active | translateY(1px) o scale(0.98) |
 | Disabled | opacity .5, cursor not-allowed, aria-disabled="true" |
 | Loading | spinner inline + aria-busy="true" |
-| Empty | ilustración SVG + mensaje + CTA primaria |
-| Error | border error, icono, helper rojo, role="alert" |
-| Success | toast 4s + icono check |
+| Empty | SVG illustration + message + primary CTA |
+| Error | border error, icon, red helper, role="alert" |
+| Success | toast 4s + check icon |
 
 ---
 
@@ -266,11 +266,11 @@ ${getPresetSpecificRules(preset.id)}
 - Mobile-first breakpoints: 375 → 640 → 768 → 1024 → 1280
 - All interactive targets: ≥ 44 × 44 px
 - Focus visible on every interactive (keyboard + mouse)
-- Screen reader: aria-label en botones icon-only · aria-expanded en collapsibles · role="alert" en toasts críticos
-- Images: meaningful alt text · decorativas alt=""
-- Forms: cada input con \`<label>\` o \`aria-label\` · errores con \`aria-describedby\`
-- Motion: respetar \`@media (prefers-reduced-motion: reduce)\`
-- Color: nunca como único portador de información (icono + texto)
+- Screen reader: aria-label on icon-only buttons · aria-expanded on collapsibles · role="alert" on critical toasts
+- Images: meaningful alt text · decorative alt=""
+- Forms: every input with \`<label>\` or \`aria-label\` · errors with \`aria-describedby\`
+- Motion: respect \`@media (prefers-reduced-motion: reduce)\`
+- Color: never as the sole carrier of information (icon + text)
 
 ---
 

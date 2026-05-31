@@ -1,9 +1,9 @@
 // ─────────────────────────────────────────────────────────────────────────────
 //  color.ts
-//  Helpers de color sin dependencias externas.
+//  Zero-dependency color helpers.
 //   - hexToRgb / rgbToHex
-//   - rgbToOklch (aproximación CSS color-4)
-//   - shiftHue: rota matiz preservando L y C
+//   - rgbToOklch (CSS color-4 approximation)
+//   - shiftHue: rotates hue preserving L and C
 // ─────────────────────────────────────────────────────────────────────────────
 
 export interface RGB { r: number; g: number; b: number }

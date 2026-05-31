@@ -1,4 +1,4 @@
-/** Subconjunto del catálogo para el selector rápido en /preview (evita listar 136+ en el DOM). */
+/** Catalog subset for the quick selector on /preview (avoids listing 136+ in the DOM). */
 export const POPULAR_DESIGN_SYSTEM_IDS: readonly string[] = [
   'linear',
   'stripe',
