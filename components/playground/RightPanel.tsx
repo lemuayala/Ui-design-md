@@ -12,6 +12,19 @@ import {
   type IconLibrary,
   type SpacingDensity,
 } from '@/lib/parameters'
+import { toast } from 'sonner'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { downloadText } from '@/lib/preview-export'
 import { cn } from '@/lib/utils'
 import {
@@ -19,7 +32,6 @@ import {
   Check,
   Download,
   ChevronDown,
-  ChevronUp,
   RotateCcw,
   Palette,
   Type,
@@ -52,6 +64,18 @@ const HEADING_FONTS = [
   'DM Sans, sans-serif',
   'Lora, serif',
   'Orbitron, sans-serif',
+  'Geist, sans-serif',
+  'Plus Jakarta Sans, sans-serif',
+  'Outfit, sans-serif',
+  'Clash Display, sans-serif',
+  'Satoshi, sans-serif',
+  'Cabinet Grotesk, sans-serif',
+  'Syne, sans-serif',
+  'Fraunces, serif',
+  'Instrument Serif, serif',
+  'DM Serif Display, serif',
+  'Space Mono, monospace',
+  'JetBrains Mono, monospace',
 ]
 
 const BODY_FONTS = [
@@ -60,6 +84,21 @@ const BODY_FONTS = [
   'DM Sans, sans-serif',
   'Lora, serif',
   'Source Sans Pro, sans-serif',
+  'Geist, sans-serif',
+  'Plus Jakarta Sans, sans-serif',
+  'Outfit, sans-serif',
+  'Satoshi, sans-serif',
+  'Cabinet Grotesk, sans-serif',
+  'Switzer, sans-serif',
+  'General Sans, sans-serif',
+  'IBM Plex Sans, sans-serif',
+  'Figtree, sans-serif',
+  'Manrope, sans-serif',
+  'Karla, sans-serif',
+  'Spectral, serif',
+  'EB Garamond, serif',
+  'Chivo, sans-serif',
+  'Work Sans, sans-serif',
 ]
 
 const RADIUS_OPTIONS = [
@@ -127,7 +166,7 @@ function ColorSwatch({
         />
       </label>
       <div className="min-w-0 flex-1">
-        <p className="text-[10px] text-muted-foreground leading-none mb-1">{label}</p>
+        <p className="text-[11px] text-muted-foreground leading-none mb-1">{label}</p>
         <p className="text-[11px] font-mono text-foreground leading-none truncate">{value}</p>
       </div>
     </div>
@@ -149,7 +188,7 @@ function Section({
 }) {
   const [open, setOpen] = useState(defaultOpen)
   return (
-    <div className="border-b border-panel-border last:border-b-0">
+    <div className="border-b border-border last:border-b-0">
       <button
         type="button"
         onClick={() => setOpen(!open)}
@@ -158,16 +197,28 @@ function Section({
       >
         <div className="flex items-center gap-2">
           <Icon className="w-3.5 h-3.5 text-muted-foreground" />
-          <span className="text-xs font-semibold text-foreground">{title}</span>
-          {hint && <span className="text-[9px] text-muted-foreground/60">· {hint}</span>}
+          <span className="text-xs font-semibold uppercase tracking-wider text-foreground">
+            {title}
+          </span>
+          {hint && <span className="text-[11px] text-muted-foreground/60">· {hint}</span>}
         </div>
-        {open ? (
-          <ChevronUp className="w-3 h-3 text-muted-foreground" />
-        ) : (
-          <ChevronDown className="w-3 h-3 text-muted-foreground" />
-        )}
+        <ChevronDown
+          className={cn(
+            'w-3 h-3 text-muted-foreground transition-transform duration-300',
+            open && 'rotate-180',
+          )}
+        />
       </button>
-      {open && <div className="px-4 pb-4">{children}</div>}
+      <div
+        className={cn(
+          'grid transition-all duration-300 ease-out',
+          open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
+        )}
+      >
+        <div className="overflow-hidden">
+          <div className="px-4 pb-4">{children}</div>
+        </div>
+      </div>
     </div>
   )
 }
@@ -183,10 +234,11 @@ interface SliderProps {
 }
 
 function Slider({ label, value, min, max, step, unit = '', onChange }: SliderProps) {
+  const percent = ((value - min) / (max - min)) * 100
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
-        <span className="text-[10px] text-muted-foreground">{label}</span>
+        <span className="text-[11px] text-muted-foreground">{label}</span>
         <span className="text-[11px] font-mono text-foreground">
           {value}
           {unit}
@@ -200,6 +252,7 @@ function Slider({ label, value, min, max, step, unit = '', onChange }: SliderPro
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
         className="w-full accent-[var(--color-primary,theme(colors.primary.DEFAULT))]"
+        style={{ '--_v': `${percent}%` } as React.CSSProperties}
         aria-label={label}
       />
     </div>
@@ -228,13 +281,13 @@ function ChipGroup<T extends string>({
               'flex flex-col items-start gap-0.5 px-2.5 py-1.5 rounded-lg border text-left transition-all',
               active
                 ? 'bg-primary/10 border-primary/35 text-foreground'
-                : 'bg-secondary/30 border-panel-border text-muted-foreground hover:bg-secondary hover:text-foreground',
+                : 'bg-secondary/30 border-border text-muted-foreground hover:bg-secondary hover:text-foreground',
             )}
             aria-pressed={active}
           >
             <span className="text-[11px] font-medium leading-none">{opt.label}</span>
             {opt.sub && (
-              <span className="text-[9px] text-muted-foreground leading-none">{opt.sub}</span>
+              <span className="text-[11px] text-muted-foreground leading-none">{opt.sub}</span>
             )}
           </button>
         )
@@ -269,7 +322,7 @@ function KeywordsInput({
         {value.map((kw) => (
           <span
             key={kw}
-            className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-1 rounded-full bg-primary/10 border border-primary/30 text-foreground"
+            className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-full bg-primary/10 border border-primary/30 text-foreground"
           >
             {kw}
             <button
@@ -294,13 +347,13 @@ function KeywordsInput({
             }
           }}
           placeholder="Add keyword + Enter"
-          className="flex-1 text-[11px] px-2.5 py-1.5 rounded-lg border border-panel-border bg-secondary text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+          className="flex-1 text-[11px] px-2.5 py-1.5 rounded-lg border border-border bg-secondary text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
           aria-label="Add brand keyword"
         />
         <button
           type="button"
           onClick={addTag}
-          className="p-1.5 rounded-lg border border-panel-border bg-secondary hover:bg-secondary/70 text-foreground"
+          className="p-1.5 rounded-lg border border-border bg-secondary hover:bg-secondary/70 text-foreground"
           aria-label="Add keyword"
         >
           <Plus className="w-3 h-3" />
@@ -334,9 +387,14 @@ export function RightPanel() {
       const md = generatePrompt(state)
       await navigator.clipboard.writeText(md)
       setCopied(true)
+      toast.success('Copied to clipboard', {
+        description: 'DESIGN.md is ready to paste into your AI agent.',
+      })
       setTimeout(() => setCopied(false), 2000)
     } catch {
-      /* clipboard unavailable */
+      toast.error('Could not copy', {
+        description: 'Clipboard access was denied. Try downloading instead.',
+      })
     }
   }
 
@@ -344,69 +402,90 @@ export function RightPanel() {
     const md = generatePrompt(state)
     const slug = `${state.brand.brandName.toLowerCase().replace(/\s+/g, '-')}-${state.preset.id}-${state.uiType.id}`
     downloadText(`DESIGN-${slug}.md`, md, 'text/markdown')
+    toast.success('Download started', {
+      description: `DESIGN-${slug}.md`,
+    })
   }
 
   return (
-    <aside className="flex flex-col h-full glass-panel border-l overflow-hidden">
-      {/* Sticky export bar */}
-      <div className="flex items-center gap-2 px-4 py-2.5 border-b border-panel-border glass-header shrink-0">
-        <button
-          type="button"
-          onClick={copyDesignMd}
-          className={cn(
-            'flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-bold transition-opacity',
-            copied
-              ? 'bg-emerald-500/15 text-emerald-300'
-              : 'bg-primary text-primary-foreground hover:opacity-90',
-          )}
-          title="Copiar DESIGN.md al portapapeles"
-        >
-          {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-          {copied ? '¡Copiado!' : 'Copiar DESIGN.md'}
-        </button>
-        <button
-          type="button"
-          onClick={downloadDesignMd}
-          className="p-1.5 rounded-md border border-panel-border text-muted-foreground hover:text-foreground hover:bg-secondary/40 transition-colors"
-          aria-label="Descargar DESIGN.md"
-          title="Descargar .md"
-        >
-          <Download className="w-3.5 h-3.5" />
-        </button>
-        <button
-          type="button"
-          onClick={() => setView('markdown')}
-          className="p-1.5 rounded-md border border-panel-border text-muted-foreground hover:text-foreground hover:bg-secondary/40 transition-colors"
-          aria-label="Ver DESIGN.md"
-          title="Ver en panel central"
-        >
-          <Sparkles className="w-3.5 h-3.5" />
-        </button>
-      </div>
+    <aside className="flex h-full min-h-0 flex-col overflow-hidden">
+        {/* Sticky export bar */}
+        <div className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-2.5">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                onClick={copyDesignMd}
+                className={cn(
+                  'flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-bold transition-opacity',
+                  copied
+                    ? 'bg-emerald-500/15 text-emerald-300'
+                    : 'bg-primary text-primary-foreground hover:opacity-90',
+                )}
+              >
+                {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                {copied ? 'Copied!' : 'Copy DESIGN.md'}
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" sideOffset={6}>
+              Copy full DESIGN.md to clipboard
+            </TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                onClick={downloadDesignMd}
+                className="p-1.5 rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-secondary/40 transition-colors"
+                aria-label="Download DESIGN.md"
+              >
+                <Download className="w-3.5 h-3.5" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" sideOffset={6}>
+              Download .md file
+            </TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                onClick={() => setView('markdown')}
+                className="p-1.5 rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-secondary/40 transition-colors"
+                aria-label="View DESIGN.md"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" sideOffset={6}>
+              View in center panel
+            </TooltipContent>
+          </Tooltip>
+        </div>
 
-      <div className="flex-1 overflow-y-auto min-h-0">
+      <div className="gg-scroll min-h-0 flex-1 overflow-y-auto">
         {/* Brand */}
         <Section icon={Hash} title="Brand">
           <div className="flex flex-col gap-3 mt-1">
             <div>
-              <p className="text-[10px] text-muted-foreground mb-1.5">Brand name</p>
+              <p className="text-[11px] text-muted-foreground mb-1.5">Brand name</p>
               <input
                 value={state.brand.brandName}
                 onChange={(e) => setBrand('brandName', e.target.value)}
                 placeholder="Acme"
-                className="w-full text-xs px-2.5 py-2 rounded-lg border border-panel-border bg-secondary text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                className="w-full text-xs px-2.5 py-2 rounded-lg border border-border bg-secondary text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
                 aria-label="Brand name"
               />
             </div>
             <div>
-              <p className="text-[10px] text-muted-foreground mb-1.5">Brand keywords</p>
+              <p className="text-[11px] text-muted-foreground mb-1.5">Brand keywords</p>
               <KeywordsInput
                 value={state.brand.brandKeywords}
                 onChange={(next) => setBrand('brandKeywords', next)}
               />
             </div>
             <div>
-              <p className="text-[10px] text-muted-foreground mb-1.5">Tone</p>
+              <p className="text-[11px] text-muted-foreground mb-1.5">Tone</p>
               <ChipGroup<ContentTone>
                 options={TONE_OPTIONS}
                 value={state.brand.contentTone}
@@ -417,7 +496,7 @@ export function RightPanel() {
         </Section>
 
         {/* Tech stack */}
-        <Section icon={Code2} title="Tech Stack" defaultOpen={false}>
+        <Section icon={Code2} title="Tech Stack">
           <div className="grid grid-cols-2 gap-1.5 mt-1">
             {TECH_OPTIONS.map((opt) => {
               const isActive = state.techStack === opt.id
@@ -430,7 +509,7 @@ export function RightPanel() {
                     'flex items-center gap-2 py-2 px-3 rounded-lg text-xs font-medium border transition-all duration-150',
                     isActive
                       ? 'bg-primary/10 border-primary/35 text-foreground'
-                      : 'bg-secondary/30 border-panel-border text-muted-foreground hover:bg-secondary hover:text-foreground',
+                      : 'bg-secondary/30 border-border text-muted-foreground hover:bg-secondary hover:text-foreground',
                   )}
                 >
                   <span
@@ -466,7 +545,7 @@ export function RightPanel() {
           </div>
 
           <div className="mt-4">
-            <p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-muted-foreground/60 mb-2">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground/60 mb-2">
               Full palette
             </p>
             <div className="flex gap-1.5">
@@ -481,7 +560,7 @@ export function RightPanel() {
               ].map((color, i) => (
                 <div
                   key={i}
-                  className="flex-1 h-6 rounded-md border border-white/10"
+                  className="h-6 flex-1 rounded-md border border-border"
                   style={{ background: color }}
                   title={color}
                   aria-label={`Palette color: ${color}`}
@@ -491,7 +570,7 @@ export function RightPanel() {
           </div>
 
           <div className="mt-4">
-            <p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-muted-foreground/60 mb-2">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground/60 mb-2">
               Border radius
             </p>
             <div className="flex flex-wrap gap-1">
@@ -503,10 +582,10 @@ export function RightPanel() {
                     type="button"
                     onClick={() => setOverride('borderRadius', value)}
                     className={cn(
-                      'text-[10px] px-2 py-1 border transition-all font-medium',
+                      'text-[11px] px-2 py-1 border transition-all font-medium',
                       isActive
                         ? 'bg-primary/10 border-primary/35 text-foreground'
-                        : 'border-panel-border text-muted-foreground hover:border-border hover:text-foreground',
+                        : 'border-border text-muted-foreground hover:border-border hover:text-foreground',
                     )}
                     style={{ borderRadius: value === '9999px' ? '9999px' : '6px' }}
                   >
@@ -519,37 +598,47 @@ export function RightPanel() {
         </Section>
 
         {/* Typography */}
-        <Section icon={Type} title="Typography" defaultOpen={false}>
+        <Section icon={Type} title="Typography">
           <div className="flex flex-col gap-3 mt-1">
             <div>
-              <p className="text-[10px] text-muted-foreground mb-1.5">Heading font</p>
-              <select
+              <p className="text-[11px] text-muted-foreground mb-1.5">Heading font</p>
+              <Select
                 value={state.overrides.fontHeading || state.preset.fonts.heading}
-                onChange={(e) => setOverride('fontHeading', e.target.value)}
-                className="w-full text-xs px-2.5 py-2 rounded-lg border border-panel-border bg-secondary text-foreground cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary"
-                aria-label="Select heading font"
+                onValueChange={(v) => setOverride('fontHeading', v)}
               >
-                {HEADING_FONTS.map((f) => (
-                  <option key={f} value={f}>{f.split(',')[0]}</option>
-                ))}
-              </select>
+                <SelectTrigger className="w-full text-xs h-9 rounded-lg border border-border bg-secondary text-foreground">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="rounded-xl border border-border bg-background/95 backdrop-blur-xl">
+                  {HEADING_FONTS.map((f) => (
+                    <SelectItem key={f} value={f} className="text-xs">
+                      {f.split(',')[0]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div>
-              <p className="text-[10px] text-muted-foreground mb-1.5">Body font</p>
-              <select
+              <p className="text-[11px] text-muted-foreground mb-1.5">Body font</p>
+              <Select
                 value={state.overrides.fontBody || state.preset.fonts.body}
-                onChange={(e) => setOverride('fontBody', e.target.value)}
-                className="w-full text-xs px-2.5 py-2 rounded-lg border border-panel-border bg-secondary text-foreground cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary"
-                aria-label="Select body font"
+                onValueChange={(v) => setOverride('fontBody', v)}
               >
-                {BODY_FONTS.map((f) => (
-                  <option key={f} value={f}>{f.split(',')[0]}</option>
-                ))}
-              </select>
+                <SelectTrigger className="w-full text-xs h-9 rounded-lg border border-border bg-secondary text-foreground">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="rounded-xl border border-border bg-background/95 backdrop-blur-xl">
+                  {BODY_FONTS.map((f) => (
+                    <SelectItem key={f} value={f} className="text-xs">
+                      {f.split(',')[0]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             <div
-              className="p-3 rounded-lg border border-panel-border bg-secondary/30 space-y-1"
+              className="p-3 rounded-lg border border-border bg-secondary/30 space-y-1"
               aria-label="Typography preview"
             >
               <p
@@ -569,10 +658,10 @@ export function RightPanel() {
         </Section>
 
         {/* System */}
-        <Section icon={Sliders} title="System" defaultOpen={false}>
+        <Section icon={Sliders} title="System">
           <div className="flex flex-col gap-3 mt-1">
             <div>
-              <p className="text-[10px] text-muted-foreground mb-1.5">Spacing density</p>
+              <p className="text-[11px] text-muted-foreground mb-1.5">Spacing density</p>
               <ChipGroup<SpacingDensity>
                 options={DENSITY_OPTIONS}
                 value={state.brand.spacingDensity}
@@ -581,7 +670,7 @@ export function RightPanel() {
             </div>
 
             <div>
-              <p className="text-[10px] text-muted-foreground mb-1.5">Dark mode</p>
+              <p className="text-[11px] text-muted-foreground mb-1.5">Dark mode</p>
               <div className="flex gap-1.5">
                 {DARK_OPTIONS.map(({ id, label, icon: Icon }) => {
                   const active = state.brand.darkMode === id
@@ -594,7 +683,7 @@ export function RightPanel() {
                         'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-medium transition-all',
                         active
                           ? 'bg-primary/10 border-primary/35 text-foreground'
-                          : 'bg-secondary/30 border-panel-border text-muted-foreground hover:text-foreground',
+                          : 'bg-secondary/30 border-border text-muted-foreground hover:text-foreground',
                       )}
                       aria-pressed={active}
                     >
@@ -607,7 +696,7 @@ export function RightPanel() {
             </div>
 
             <div>
-              <p className="text-[10px] text-muted-foreground mb-1.5">Animation level</p>
+              <p className="text-[11px] text-muted-foreground mb-1.5">Animation level</p>
               <ChipGroup<AnimationLevel>
                 options={ANIMATION_OPTIONS}
                 value={state.brand.animationLevel}
@@ -616,19 +705,22 @@ export function RightPanel() {
             </div>
 
             <div>
-              <p className="text-[10px] text-muted-foreground mb-1.5">Icon library</p>
-              <select
+              <p className="text-[11px] text-muted-foreground mb-1.5">Icon library</p>
+              <Select
                 value={state.brand.iconLibrary}
-                onChange={(e) => setBrand('iconLibrary', e.target.value as IconLibrary)}
-                className="w-full text-xs px-2.5 py-2 rounded-lg border border-panel-border bg-secondary text-foreground cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary"
-                aria-label="Icon library"
+                onValueChange={(v) => setBrand('iconLibrary', v as IconLibrary)}
               >
-                {(Object.keys(ICON_LIBRARY_LABELS) as IconLibrary[]).map((id) => (
-                  <option key={id} value={id}>
-                    {ICON_LIBRARY_LABELS[id]}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger className="w-full text-xs h-9 rounded-lg border border-border bg-secondary text-foreground">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="rounded-xl border border-border bg-background/95 backdrop-blur-xl">
+                  {(Object.keys(ICON_LIBRARY_LABELS) as IconLibrary[]).map((id) => (
+                    <SelectItem key={id} value={id} className="text-xs">
+                      {ICON_LIBRARY_LABELS[id]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
         </Section>
@@ -671,40 +763,61 @@ export function RightPanel() {
               step={0.05}
               onChange={(v) => setLive('opacityLevel', v)}
             />
-            <button
-              type="button"
-              onClick={() => {
-                setLive('hueShift', 0)
-                setLive('sectionSpacing', 48)
-                setLive('fontScale', 1)
-                setLive('opacityLevel', 1)
-              }}
-              className="flex items-center gap-2 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <RotateCcw className="w-3 h-3" />
-              Reset live
-            </button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLive('hueShift', 0)
+                    setLive('sectionSpacing', 48)
+                    setLive('fontScale', 1)
+                    setLive('opacityLevel', 1)
+                  }}
+                  className="flex items-center gap-2 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  Reset live
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="top" sideOffset={6}>
+                Reset live sliders to defaults
+              </TooltipContent>
+            </Tooltip>
           </div>
         </Section>
 
         {(hasOverrides || state.brand.brandKeywords.length > 0) && (
-          <div className="px-4 py-3 border-t border-panel-border flex items-center gap-3">
-            <button
-              type="button"
-              onClick={resetOverrides}
-              className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <RotateCcw className="w-3 h-3" />
-              Reset overrides
-            </button>
-            <button
-              type="button"
-              onClick={resetAll}
-              className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors ml-auto"
-            >
-              <RotateCcw className="w-3 h-3" />
-              Reset all
-            </button>
+          <div className="px-4 py-3 border-t border-border flex items-center gap-3">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={resetOverrides}
+                  className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  Reset overrides
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="top" sideOffset={6}>
+                Reset color, font, and radius overrides
+              </TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={resetAll}
+                  className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors ml-auto"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  Reset all
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="top" sideOffset={6}>
+                Reset everything to defaults
+              </TooltipContent>
+            </Tooltip>
           </div>
         )}
       </div>

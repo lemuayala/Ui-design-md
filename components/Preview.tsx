@@ -1,44 +1,38 @@
 'use client'
 
-import { useMemo, useEffect, useState, type CSSProperties, type Ref } from 'react'
+import { useMemo, useEffect, useState, useCallback, type CSSProperties, type MutableRefObject, type Ref } from 'react'
 import { buildPreviewHTML } from '@/lib/preview-html'
 import type { PlaygroundState } from '@/lib/prompt-generator'
+import { PreviewStageBg } from '@/components/playground/preview-stage-bg'
+import { PREVIEW_DEVICE_FRAMES, type PreviewDeviceFrame } from '@/lib/device-frame'
 import { cn } from '@/lib/utils'
 
-export type DeviceFrameId = 'iphone-15-pro' | 'ipad' | 'pixel-8' | 'macbook'
+type DeviceFrameId = PreviewDeviceFrame
 
 const DEVICE_LAYOUT: Record<
   DeviceFrameId,
   { label: string; width: number; height: number; radius: string; bezel: string; notch?: boolean }
 > = {
-  'iphone-15-pro': {
-    label: 'iPhone 15 Pro',
-    width: 393,
-    height: 852,
-    radius: '2.75rem',
-    bezel: '10px',
+  iphone: {
+    label: 'iPhone 17 Pro Max',
+    width: PREVIEW_DEVICE_FRAMES.iphone.width,
+    height: PREVIEW_DEVICE_FRAMES.iphone.height,
+    radius: PREVIEW_DEVICE_FRAMES.iphone.radius,
+    bezel: '8px',
     notch: true,
   },
   ipad: {
-    label: 'iPad 11"',
-    width: 820,
-    height: 1180,
-    radius: '1.25rem',
-    bezel: '12px',
+    label: 'iPad Pro 11"',
+    width: PREVIEW_DEVICE_FRAMES.ipad.width,
+    height: PREVIEW_DEVICE_FRAMES.ipad.height,
+    radius: PREVIEW_DEVICE_FRAMES.ipad.radius,
+    bezel: '10px',
   },
-  'pixel-8': {
-    label: 'Pixel 8',
-    width: 412,
-    height: 915,
-    radius: '2rem',
-    bezel: '9px',
-    notch: true,
-  },
-  macbook: {
-    label: 'MacBook 14"',
-    width: 1512,
-    height: 982,
-    radius: '0.75rem',
+  full: {
+    label: 'Desktop',
+    width: PREVIEW_DEVICE_FRAMES.full.width,
+    height: PREVIEW_DEVICE_FRAMES.full.height,
+    radius: PREVIEW_DEVICE_FRAMES.full.radius,
     bezel: '3px',
   },
 }
@@ -67,12 +61,13 @@ export function LivePreview({
   const html = useMemo(() => buildPreviewHTML(state), [state])
   const [iframeErr, setIframeErr] = useState(false)
 
-  const setRefs = (el: HTMLIFrameElement | null) => {
+  const setRefs = useCallback((el: HTMLIFrameElement | null) => {
     if (typeof iframeRefProp === 'function') iframeRefProp(el)
     else if (iframeRefProp != null && typeof iframeRefProp === 'object' && 'current' in iframeRefProp) {
-      ;(iframeRefProp as { current: HTMLIFrameElement | null }).current = el
+      // eslint-disable-next-line react-hooks/immutability -- standard React ref callback pattern for both callback refs and ref objects
+      ;(iframeRefProp as MutableRefObject<HTMLIFrameElement | null>).current = el
     }
-  }
+  }, [iframeRefProp])
 
   useEffect(() => {
     setIframeErr(false)
@@ -82,46 +77,48 @@ export function LivePreview({
     width: cfg.width,
     height: cfg.height,
     borderRadius: cfg.radius,
-    border: `${cfg.bezel} solid oklch(0.22 0 0)`,
+    border: `${cfg.bezel} solid var(--border)`,
     overflow: 'hidden',
-    boxShadow: '0 24px 48px oklch(0 0 0 / 0.35)',
+    boxShadow: '0 24px 48px oklch(0 0 0 / 0.28)',
   }
 
   return (
     <div
-      className={cn('flex flex-col items-center gap-2', className)}
+      className={cn('relative flex flex-col items-center gap-2', className)}
       role="region"
       aria-label={`Vista previa ${cfg.label}`}
     >
+      <PreviewStageBg presetId={state.preset.id} className="rounded-2xl" />
       {iframeErr && (
-        <p className="text-xs text-destructive" role="alert">
+        <p className="relative z-[1] text-xs text-destructive" role="alert">
           No se pudo cargar la vista previa.
         </p>
       )}
       <div
+        className="relative z-[1]"
         style={{
           transform: `scale(${scale})`,
           transformOrigin: 'top center',
         }}
       >
-        <div className="relative" style={frameStyle}>
-          {device === 'macbook' && (
+        <div className="relative bg-[#0a0a0c]" style={frameStyle}>
+          {device === 'full' && (
             <div
-              className="flex h-7 items-center gap-2 border-b border-white/10 bg-[oklch(0.18_0_0)] px-3"
+              className="flex h-7 items-center gap-2 border-b border-white/10 bg-[#1c1c1e] px-3"
               aria-hidden
             >
               <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
               <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
               <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
-              <span className="ml-2 truncate text-[10px] text-white/40 font-mono">preview.local</span>
+              <span className="ml-2 truncate text-[11px] text-white/40 font-mono">preview.local</span>
             </div>
           )}
           {cfg.notch && (
             <div
-              className="pointer-events-none absolute left-1/2 top-0 z-10 flex h-7 w-28 -translate-x-1/2 items-end justify-center rounded-b-2xl bg-black/90"
+              className="pointer-events-none absolute left-1/2 top-3 z-50 flex h-[24px] w-[84px] -translate-x-1/2 items-center justify-end rounded-full bg-black px-2.5 shadow-[inset_0_0_2px_rgba(255,255,255,0.15)]"
               aria-hidden
             >
-              <span className="mb-1 h-1 w-10 rounded-full bg-white/20" />
+              <span className="h-2.5 w-2.5 rounded-full bg-neutral-700 ring-2 ring-black/80 shadow-[inset_0_1px_2px_rgba(255,255,255,0.25)]" />
             </div>
           )}
           <iframe
@@ -131,7 +128,7 @@ export function LivePreview({
             onError={() => setIframeErr(true)}
             className={cn(
               'block w-full border-0 bg-white',
-              device === 'macbook' ? 'h-[calc(100%-1.75rem)]' : 'h-full',
+              device === 'full' ? 'h-[calc(100%-1.75rem)]' : 'h-full',
               iframeClassName,
             )}
             sandbox="allow-scripts allow-same-origin"
@@ -139,7 +136,7 @@ export function LivePreview({
           />
         </div>
       </div>
-      <span className="text-[10px] text-muted-foreground tabular-nums">
+      <span className="text-[11px] text-muted-foreground tabular-nums">
         {cfg.label} · {cfg.width}×{cfg.height} · {Math.round(scale * 100)}%
       </span>
     </div>
