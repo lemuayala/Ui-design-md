@@ -1,0 +1,22 @@
+/** Catalog subset for the quick selector on /preview (avoids listing 136+ in the DOM). */
+export const POPULAR_DESIGN_SYSTEM_IDS: readonly string[] = [
+  'linear',
+  'stripe',
+  'vercel',
+  'apple',
+  'notion',
+  'figma',
+  'tailwind',
+  'shadcn',
+  'supabase',
+  'material',
+  'radix',
+  'airbnb',
+  'shopify',
+  'discord',
+  'slack',
+  'github',
+  'openai',
+  'anthropic',
+  'none',
+] as const
