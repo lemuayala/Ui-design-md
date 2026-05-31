@@ -4,12 +4,18 @@ import { useEffect, useState } from 'react'
 import { LeftPanel } from '@/components/playground/LeftPanel'
 import { CenterPanel } from '@/components/playground/CenterPanel'
 import { RightPanel } from '@/components/playground/RightPanel'
-import { PanelLeftOpen, PanelRightOpen, X } from 'lucide-react'
+import { AppBackground } from '@/components/playground/app-background'
 import { TopHeader } from '@/components/playground/TopHeader'
+import {
+  PlaygroundMobileTabs,
+  playgroundPanelClass,
+  type PlaygroundMobilePanel,
+} from '@/components/playground/playground-mobile-tabs'
 import { usePlayground, type CenterView } from '@/lib/playground-context'
+import { cn } from '@/lib/utils'
 
 export function PlaygroundLayout({ initialView }: { initialView?: CenterView } = {}) {
-  const [mobilePanel, setMobilePanel] = useState<'left' | 'right' | null>(null)
+  const [mobilePanel, setMobilePanel] = useState<PlaygroundMobilePanel>('preview')
   const { setView } = usePlayground()
 
   useEffect(() => {
@@ -17,72 +23,47 @@ export function PlaygroundLayout({ initialView }: { initialView?: CenterView } =
   }, [initialView, setView])
 
   return (
-    <div className="relative flex h-screen w-screen flex-col overflow-hidden text-foreground font-sans">
+    <div className="relative flex h-dvh max-h-dvh w-full flex-col overflow-hidden font-sans text-foreground">
+      <AppBackground />
       <TopHeader />
 
-      <div className="flex flex-1 min-h-0 overflow-hidden">
-        <div className="hidden lg:flex lg:w-[230px] xl:w-[260px] shrink-0 flex-col h-full">
-          <LeftPanel />
+      <main className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden px-3 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:gap-3 sm:px-4 sm:py-3 lg:gap-4 lg:px-6 lg:py-4">
+        <div className="order-1 shrink-0 lg:hidden sticky top-0 z-20 -mx-3 -mt-2 px-3 pt-2 pb-1 bg-background/90 backdrop-blur-sm sm:-mx-4 sm:px-4">
+          <PlaygroundMobileTabs active={mobilePanel} onChange={setMobilePanel} />
         </div>
 
-        {mobilePanel === 'left' && (
-          <div className="lg:hidden fixed inset-0 z-50 flex">
-            <div className="w-[260px] h-full flex flex-col shadow-2xl">
-              <LeftPanel />
-            </div>
-            <button
-              type="button"
-              className="flex-1 bg-background/60 backdrop-blur-sm"
-              onClick={() => setMobilePanel(null)}
-              aria-label="Cerrar panel"
-            />
-          </div>
-        )}
+        <div className="mx-auto grid min-h-0 w-full max-w-[1800px] flex-1 grid-cols-1 gap-2 sm:gap-3 lg:grid-cols-[minmax(220px,260px)_1fr_minmax(280px,340px)] lg:gap-4 xl:grid-cols-[260px_1fr_320px]">
+          <section
+            aria-label="Biblioteca de presets"
+            className={cn(
+              'gg-glass gg-glass-inset uif-playground-panel order-2 overflow-hidden rounded-2xl lg:order-1',
+              playgroundPanelClass('library', mobilePanel),
+            )}
+          >
+            <LeftPanel />
+          </section>
 
-        <div className="flex-1 min-w-0 flex flex-col h-full relative">
-          <div className="lg:hidden flex items-center justify-between px-3 py-2 glass-header border-b border-panel-border shrink-0">
-            <button
-              type="button"
-              onClick={() => setMobilePanel(mobilePanel === 'left' ? null : 'left')}
-              className="p-2 rounded-lg hover:bg-white/[0.06] text-muted-foreground hover:text-foreground transition-colors focus-ring"
-              aria-label="Abrir panel de presets"
-            >
-              {mobilePanel === 'left' ? <X className="w-4 h-4" /> : <PanelLeftOpen className="w-4 h-4" />}
-            </button>
-            <span className="text-xs font-semibold text-muted-foreground">UIForge</span>
-            <button
-              type="button"
-              onClick={() => setMobilePanel(mobilePanel === 'right' ? null : 'right')}
-              className="p-2 rounded-lg hover:bg-white/[0.06] text-muted-foreground hover:text-foreground transition-colors focus-ring"
-              aria-label="Abrir panel de controles"
-            >
-              {mobilePanel === 'right' ? <X className="w-4 h-4" /> : <PanelRightOpen className="w-4 h-4" />}
-            </button>
-          </div>
-
-          <div className="flex-1 min-h-0">
+          <section
+            aria-label="Preview and documentation"
+            className={cn(
+              'gg-glass gg-glass-inset uif-playground-panel order-2 min-w-0 overflow-hidden rounded-2xl max-lg:min-h-[min(52dvh,100%)] max-lg:flex-1 lg:order-2',
+              playgroundPanelClass('preview', mobilePanel),
+            )}
+          >
             <CenterPanel />
-          </div>
-        </div>
+          </section>
 
-        <div className="hidden lg:flex lg:w-[300px] xl:w-[320px] shrink-0 flex-col h-full">
-          <RightPanel />
+          <section
+            aria-label="Controls and export"
+            className={cn(
+              'gg-glass gg-glass-inset uif-playground-panel order-2 overflow-hidden rounded-2xl lg:order-3',
+              playgroundPanelClass('controls', mobilePanel),
+            )}
+          >
+            <RightPanel />
+          </section>
         </div>
-
-        {mobilePanel === 'right' && (
-          <div className="lg:hidden fixed inset-0 z-50 flex justify-end">
-            <button
-              type="button"
-              className="flex-1 bg-background/60 backdrop-blur-sm"
-              onClick={() => setMobilePanel(null)}
-              aria-label="Cerrar panel"
-            />
-            <div className="w-[300px] h-full flex flex-col shadow-2xl">
-              <RightPanel />
-            </div>
-          </div>
-        )}
-      </div>
+      </main>
     </div>
   )
 }
