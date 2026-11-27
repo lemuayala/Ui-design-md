@@ -1,30 +1,35 @@
-import type { PlaygroundState } from './prompt-generator'
+import { resolveTokens, type PlaygroundState } from './prompt-generator'
+import { SPACING_DENSITY_BASE } from './parameters'
+import { contrastRatio } from './color'
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 function resolvedPalette(state: PlaygroundState) {
-  const { preset, overrides } = state
+  const t = resolveTokens(state)
   return {
-    primary:    overrides.primaryColor    || preset.palette.primary,
-    secondary:  overrides.secondaryColor  || preset.palette.secondary,
-    accent:     overrides.accentColor     || preset.palette.accent,
-    background: preset.palette.background,
-    surface:    preset.palette.surface,
-    text:       preset.palette.text,
-    textMuted:  preset.palette.textMuted,
-    border:     preset.palette.border,
+    primary: t.primary,
+    secondary: t.secondary,
+    accent: t.accent,
+    background: t.background,
+    surface: t.surface,
+    text: t.text,
+    textMuted: t.textMuted,
+    border: t.border,
+    shadow: t.shadow,
+    activeBrandId: t.activeBrandId,
   }
 }
 
 function resolvedFonts(state: PlaygroundState) {
+  const t = resolveTokens(state)
   return {
-    heading: state.overrides.fontHeading || state.preset.fonts.heading,
-    body:    state.overrides.fontBody    || state.preset.fonts.body,
+    heading: t.fontHeading,
+    body: t.fontBody,
   }
 }
 
 function resolvedRadius(state: PlaygroundState) {
-  return state.overrides.borderRadius || state.preset.borderRadius
+  return resolveTokens(state).radius
 }
 
 // ─── Preset-specific extras injected into <style> ────────────────────────────
@@ -114,8 +119,57 @@ function baseCSS(state: PlaygroundState): string {
   const p = resolvedPalette(state)
   const f = resolvedFonts(state)
   const r = resolvedRadius(state)
-  const { preset } = state
-  const bg = preset.previewBg
+  const { preset, live, brand } = state
+
+  // Brand systems always render their canonical background; generic presets
+  // use previewBg gradient when darkMode is 'both'.
+  const bg = p.activeBrandId
+    ? p.background
+    : brand.darkMode === 'both'
+      ? preset.previewBg
+      : p.background
+  const primaryFg =
+    contrastRatio('#ffffff', p.primary) >= contrastRatio('#09090b', p.primary)
+      ? '#ffffff'
+      : '#09090b'
+  const baseUnit = SPACING_DENSITY_BASE[brand.spacingDensity]
+
+  // Density multiplier scales paddings of every section/card without
+  // touching individual templates.
+  const densityMult =
+    brand.spacingDensity === 'compact' ? 0.78 :
+    brand.spacingDensity === 'spacious' ? 1.32 :
+    1
+
+  const motionMs =
+    brand.animationLevel === 'none' ? 0 :
+    brand.animationLevel === 'minimal' ? 120 :
+    brand.animationLevel === 'moderate' ? 240 :
+    420
+
+  // Icon library affects the visual weight of the small placeholder
+  // glyphs sprinkled across the templates.
+  const iconWeight =
+    brand.iconLibrary === 'phosphor-react' ? 1.5 :
+    brand.iconLibrary === 'heroicons'      ? 1.25 :
+    1.75
+  const iconStrokeColor = `color-mix(in srgb, ${p.text} 60%, transparent)`
+
+  // When animations are disabled, kill every transition globally.
+  const animationsKill =
+    brand.animationLevel === 'none'
+      ? `*, *::before, *::after { transition: none !important; animation: none !important; }`
+      : ''
+
+  // Rich animation level adds a fade-in and gentle hover lifts.
+  const richAnimations =
+    brand.animationLevel === 'rich'
+      ? `
+        @keyframes uiforge-fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+        body > * { animation: uiforge-fade-in 480ms cubic-bezier(.2,.8,.2,1) both; }
+        .card:hover, button:hover { transform: translateY(-2px); }
+      `
+      : ''
 
   return `
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Lora:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&family=Orbitron:wght@700;900&family=Libre+Baskerville:wght@400;700&display=swap');
@@ -127,7 +181,7 @@ function baseCSS(state: PlaygroundState): string {
       background: ${bg};
       color: ${p.text};
       font-family: ${f.body};
-      font-size: 14px;
+      font-size: ${(14 * live.fontScale).toFixed(2)}px;
       line-height: ${preset.lineHeight};
       letter-spacing: ${preset.letterSpacing};
     }
@@ -142,8 +196,16 @@ function baseCSS(state: PlaygroundState): string {
       --text-muted: ${p.textMuted};
       --border: ${p.border};
       --radius: ${r};
-      --shadow: ${preset.shadow};
+      --shadow: ${p.shadow};
+      --primary-fg: ${primaryFg};
       --font-heading: ${f.heading};
+      --base-unit: ${baseUnit}px;
+      --section-y: ${live.sectionSpacing}px;
+      --surface-alpha: ${live.opacityLevel};
+      --motion-ms: ${motionMs}ms;
+      --density-mult: ${densityMult};
+      --icon-stroke: ${iconWeight}px;
+      --icon-color: ${iconStrokeColor};
     }
 
     h1, h2, h3, h4 { font-family: var(--font-heading); font-weight: 700; line-height: 1.2; }
@@ -154,24 +216,24 @@ function baseCSS(state: PlaygroundState): string {
       cursor: pointer; border: none; outline: none;
       font-family: inherit; font-size: inherit;
       border-radius: var(--radius);
-      transition: all 0.15s ease;
+      transition: all var(--motion-ms) cubic-bezier(.2,.8,.2,1);
     }
 
     input, select, textarea {
       font-family: inherit;
       border-radius: var(--radius);
-      transition: border-color 0.15s;
+      transition: border-color var(--motion-ms);
       outline: none;
     }
     input:focus, select:focus, textarea:focus {
       border-color: var(--primary) !important;
-      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 20%, transparent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
     }
 
     .btn-primary {
       background: var(--primary);
-      color: var(--bg);
-      padding: 10px 20px;
+      color: var(--primary-fg);
+      padding: calc(10px * var(--density-mult)) calc(20px * var(--density-mult));
       font-weight: 600;
       box-shadow: var(--shadow);
       border-radius: var(--radius);
@@ -184,7 +246,7 @@ function baseCSS(state: PlaygroundState): string {
     .btn-ghost {
       background: transparent;
       color: var(--text);
-      padding: 10px 20px;
+      padding: calc(10px * var(--density-mult)) calc(20px * var(--density-mult));
       font-weight: 500;
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -195,11 +257,21 @@ function baseCSS(state: PlaygroundState): string {
     .btn-ghost:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
 
     .card {
-      background: var(--surface);
+      background: color-mix(in srgb, var(--surface) calc(var(--surface-alpha) * 100%), transparent);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px;
+      padding: calc(18px * var(--density-mult)) !important;
       box-shadow: var(--shadow);
+      transition: transform var(--motion-ms) cubic-bezier(.2,.8,.2,1),
+                  box-shadow var(--motion-ms) cubic-bezier(.2,.8,.2,1),
+                  border-color var(--motion-ms);
+    }
+
+    /* Section spacing slider applies vertical rhythm across every wide
+       section in templates. */
+    section {
+      padding-top: var(--section-y) !important;
+      padding-bottom: var(--section-y) !important;
     }
 
     .badge {
@@ -225,11 +297,25 @@ function baseCSS(state: PlaygroundState): string {
       letter-spacing: 0.04em;
     }
 
+    /* Mock icons used in placeholders: respect chosen library weight */
+    .ui-icon {
+      width: 1em;
+      height: 1em;
+      display: inline-block;
+      border: var(--icon-stroke) solid var(--icon-color);
+      border-radius: 3px;
+      ${brand.iconLibrary === 'heroicons' ? 'background: var(--icon-color); border-color: transparent;' : ''}
+    }
+
     ::-webkit-scrollbar { width: 4px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
 
     ${presetExtraCSS(state)}
+
+    ${richAnimations}
+
+    ${animationsKill}
   `
 }
 
