@@ -10,7 +10,16 @@ next.user-config.*
 # Environment variables
 .env*.local
 
-# Common ignores
+# Build & TypeScript artifacts
 node_modules
 .next/
+out/
+output/
+*.tsbuildinfo
+next-env.d.ts
+
+# Testing & OS
+coverage/
+test-results/
+playwright-report/
 .DS_Store
