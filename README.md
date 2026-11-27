@@ -1,35 +1,31 @@
-# Ui-design-md
+# UIForge (`Ui-design-md`)
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [v0](https://v0.app).
+**Interactive Design System Playground & `DESIGN.md` Generator for AI Coding Agents.**
 
-## Built with v0
+UIForge lets you design, preview in real time, and export complete, accessible design system specifications (`DESIGN.md`, `:root` CSS variables, standalone HTML, and PNG mockups) ready for Claude Code, Cursor, Antigravity, Copilot, and v0.
 
-This repository is linked to a [v0](https://v0.app) project. You can continue developing by visiting the link below -- start new chats to make changes, and v0 will push commits directly to this repo. Every merge to `main` will automatically deploy.
+## Highlights
 
-[Continue working on v0 →](https://v0.app/chat/projects/prj_i2VuP2FlSz1eSTDkYomk3ypCANeG)
+- **9 Visual Presets × 8 UI Archetypes × 6 Tech Stacks** — Landing Page, Dashboard, E-commerce, Auth, Profile, Pricing, Blog, and Component Kit.
+- **24 Interactive Brand Design Systems** — Apply authentic palettes, typography, radii, and elevation rules from *Linear, Stripe, Vercel, Anthropic, OpenAI, Apple HIG, Notion, Figma, Supabase, Spotify, Netflix, Airbnb, Shopify, GitHub Primer*, and more (`lib/brand-systems.ts`), plus **137 reference `.md` specs** in `design-systems/`.
+- **Perceptual Color & WCAG 2.1 AA Engine** — Zero-dependency `HEX ↔ OKLab ↔ OKLch` conversion, live `hueShift` preserving lightness/chroma, and live contrast auditing (`lib/color.ts`).
+- **Multi-Device Live Preview & Exports** — Preview across *Desktop, MacBook 14", iPad 11", iPhone 15 Pro*, and *Pixel 8* frames, and export `.md`, `.css`, `.html`, `.png`, or PDF.
 
-## Getting Started
-
-First, run the development server:
+## Quick Start
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-## Learn More
-
-To learn more, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-- [v0 Documentation](https://v0.app/docs) - learn about v0 and how to use it.
-
-<a href="https://v0.app/chat/api/kiro/clone/lemuayala/Ui-design-md" alt="Open in Kiro"><img src="https://pdgvvgmkdvyeydso.public.blob.vercel-storage.com/open%20in%20kiro.svg?sanitize=true" /></a>
+| Command | Description |
+| :--- | :--- |
+| `pnpm dev` | Start Next.js development server |
+| `pnpm build` | Production build (strict TypeScript) |
+| `pnpm typecheck` | Run `tsc --noEmit` |
+| `pnpm lint` | Run ESLint |
+| `pnpm generate:design-systems` | Regenerate `design-systems/*.md` catalog with computed OKLch tokens |
