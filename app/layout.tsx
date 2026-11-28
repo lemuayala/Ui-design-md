@@ -1,27 +1,33 @@
 import type { Metadata, Viewport } from 'next'
-import { Space_Grotesk } from 'next/font/google'
+import { Geist, Geist_Mono } from 'next/font/google'
 import { Providers } from './providers'
+import { AppBackground } from '@/components/playground/AppBackground'
 import './globals.css'
 
-const spaceGrotesk = Space_Grotesk({
+const geistSans = Geist({
   subsets: ['latin'],
-  variable: '--font-space-grotesk',
-  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-geist-sans',
+})
+
+const geistMono = Geist_Mono({
+  subsets: ['latin'],
+  variable: '--font-geist-mono',
 })
 
 export const metadata: Metadata = {
-  title: 'UIForge — Design Playground for AI Agents',
+  title: 'UIForge — Design System Playground for AI Agents',
   description:
-    'Generate stunning UI prompts and design systems. Explore 9 design styles, preview on any device, and export DESIGN.md files for AI coding agents.',
-  generator: 'v0.app',
-  keywords: ['UI design', 'design system', 'AI agent', 'prompt generator', 'design playground'],
+    'Tune presets and canonical brand design systems in a live playground, inspect WCAG contrast, and export DESIGN.md specs for coding agents.',
+  keywords: ['UI design', 'design system', 'DESIGN.md', 'AI coding agent', 'OKLch', 'playground'],
 }
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  themeColor: '#0f0f0f',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#fafafa' },
+    { media: '(prefers-color-scheme: dark)', color: '#0a0a0c' },
+  ],
 }
 
 export default function RootLayout({
@@ -30,8 +36,9 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className="bg-background">
-      <body className={`${spaceGrotesk.variable} font-sans antialiased`}>
+    <html lang="es" className="dark" suppressHydrationWarning>
+      <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
+        <AppBackground />
         <Providers>{children}</Providers>
       </body>
     </html>

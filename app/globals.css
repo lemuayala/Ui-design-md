@@ -3,61 +3,93 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* ────────────────────────────────────────────────────────────
+ *  LIGHT — soft warm-white iOS shell (aligned with glass-ui)
+ * ─────────────────────────────────────────────────────────── */
 :root {
-  /* App shell — premium glass-dark */
-  --background: oklch(0.12 0.012 262);
-  --foreground: oklch(0.97 0.005 262);
+  --background: oklch(0.985 0.003 260);
+  --foreground: oklch(0.18 0.006 260);
 
-  --card: oklch(0.16 0.012 262);
-  --card-foreground: oklch(0.97 0.005 262);
-  --popover: oklch(0.16 0.012 262);
-  --popover-foreground: oklch(0.97 0.005 262);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.18 0.006 260);
 
-  --primary: oklch(0.74 0.18 262);
-  --primary-foreground: oklch(0.12 0.012 262);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.18 0.006 260);
 
-  --secondary: oklch(0.20 0.014 262);
-  --secondary-foreground: oklch(0.85 0.008 262);
+  /* iOS system blue */
+  --primary: oklch(0.6 0.2 250);
+  --primary-foreground: oklch(0.99 0 0);
 
-  --muted: oklch(0.20 0.014 262);
-  --muted-foreground: oklch(0.62 0.008 262);
+  --secondary: oklch(0.955 0.005 260);
+  --secondary-foreground: oklch(0.18 0.006 260);
 
-  --accent: oklch(0.74 0.18 262);
-  --accent-foreground: oklch(0.12 0.012 262);
+  --muted: oklch(0.955 0.005 260);
+  --muted-foreground: oklch(0.5 0.01 260);
 
-  --destructive: oklch(0.62 0.22 27);
-  --destructive-foreground: oklch(0.97 0 0);
+  --accent: oklch(0.6 0.2 250);
+  --accent-foreground: oklch(0.99 0 0);
 
-  --border: oklch(0.26 0.012 262 / 0.6);
-  --input: oklch(0.20 0.014 262);
-  --ring: oklch(0.74 0.18 262);
+  --destructive: oklch(0.6 0.22 25);
+  --destructive-foreground: oklch(0.985 0 0);
 
-  /* Glass tokens for the panels */
-  --panel-bg: oklch(0.15 0.012 262 / 0.55);
-  --panel-bg-solid: oklch(0.15 0.012 262);
-  --panel-border: oklch(0.30 0.014 262 / 0.5);
-  --panel-header: oklch(0.18 0.014 262 / 0.6);
-  --panel-glass-blur: 18px;
+  --border: oklch(0 0 0 / 0.08);
+  --input: oklch(0 0 0 / 0.08);
+  --ring: oklch(0.6 0.2 250);
 
-  --glow: oklch(0.74 0.18 262 / 0.28);
-  --glow-strong: oklch(0.74 0.18 262 / 0.55);
-  --badge-bg: oklch(0.22 0.06 262);
-  --badge-text: oklch(0.84 0.16 262);
+  --radius: 0.875rem;
 
-  --radius: 0.75rem;
-  --sidebar: oklch(0.15 0.012 262 / 0.55);
-  --sidebar-foreground: oklch(0.97 0.005 262);
-  --sidebar-primary: oklch(0.74 0.18 262);
-  --sidebar-primary-foreground: oklch(0.12 0.012 262);
-  --sidebar-accent: oklch(0.22 0.014 262);
-  --sidebar-accent-foreground: oklch(0.97 0 0);
-  --sidebar-border: oklch(0.30 0.014 262 / 0.5);
-  --sidebar-ring: oklch(0.74 0.18 262);
+  /* Glass tokens (same system as glass-ui) */
+  --gg-glass-tint: oklch(1 0 0 / 0.66);
+  --gg-glass-border: oklch(0 0 0 / 0.08);
+  --gg-glass-inset-light: oklch(1 0 0 / 0.7);
+  --gg-glass-inset-dark: oklch(0 0 0 / 0.05);
+  --gg-scroll-thumb: oklch(0 0 0 / 0.16);
+  --gg-track-bg: oklch(0 0 0 / 0.1);
+}
+
+/* ────────────────────────────────────────────────────────────
+ *  DARK — cool neutral iOS dark shell (aligned with glass-ui)
+ * ─────────────────────────────────────────────────────────── */
+.dark {
+  --background: oklch(0.13 0.005 260);
+  --foreground: oklch(0.985 0 0);
+
+  --card: oklch(0.17 0.006 260);
+  --card-foreground: oklch(0.985 0 0);
+
+  --popover: oklch(0.17 0.006 260);
+  --popover-foreground: oklch(0.985 0 0);
+
+  --primary: oklch(0.7 0.18 250);
+  --primary-foreground: oklch(0.13 0.005 260);
+
+  --secondary: oklch(0.22 0.006 260);
+  --secondary-foreground: oklch(0.985 0 0);
+
+  --muted: oklch(0.22 0.006 260);
+  --muted-foreground: oklch(0.68 0.01 260);
+
+  --accent: oklch(0.7 0.18 250);
+  --accent-foreground: oklch(0.13 0.005 260);
+
+  --destructive: oklch(0.65 0.22 25);
+  --destructive-foreground: oklch(0.985 0 0);
+
+  --border: oklch(1 0 0 / 0.08);
+  --input: oklch(1 0 0 / 0.08);
+  --ring: oklch(0.7 0.18 250);
+
+  --gg-glass-tint: oklch(0.17 0.006 260 / 0.72);
+  --gg-glass-border: oklch(1 0 0 / 0.07);
+  --gg-glass-inset-light: oklch(1 0 0 / 0.06);
+  --gg-glass-inset-dark: oklch(0 0 0 / 0.4);
+  --gg-scroll-thumb: oklch(1 0 0 / 0.14);
+  --gg-track-bg: oklch(1 0 0 / 0.12);
 }
 
 @theme inline {
-  --font-sans: var(--font-space-grotesk), 'Space Grotesk', sans-serif;
-  --font-mono: 'Geist Mono', 'Courier New', monospace;
+  --font-sans: var(--font-geist-sans), 'Geist', ui-sans-serif, system-ui, -apple-system, 'SF Pro Display', sans-serif;
+  --font-mono: var(--font-geist-mono), 'Geist Mono', ui-monospace, 'SF Mono', monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -78,26 +110,12 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-
-  --color-panel-bg: var(--panel-bg);
-  --color-panel-border: var(--panel-border);
-  --color-panel-header: var(--panel-header);
-  --color-badge-bg: var(--badge-bg);
-  --color-badge-text: var(--badge-text);
+  --color-panel-border: var(--gg-glass-border);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
 }
 
 @layer base {
@@ -105,119 +123,128 @@
     @apply border-border outline-ring/50;
   }
 
-  html, body {
+  html,
+  body {
+    @apply bg-background text-foreground;
     height: 100%;
   }
 
   body {
-    @apply text-foreground;
-    font-feature-settings: 'rlig' 1, 'calt' 1;
-    background-color: oklch(0.10 0.014 262);
-    background-image:
-      radial-gradient(ellipse 80% 60% at 12% 0%,  oklch(0.36 0.16 262 / 0.32) 0%, transparent 60%),
-      radial-gradient(ellipse 70% 60% at 88% 12%, oklch(0.40 0.18 312 / 0.22) 0%, transparent 60%),
-      radial-gradient(ellipse 70% 50% at 50% 100%, oklch(0.32 0.14 196 / 0.22) 0%, transparent 65%),
-      linear-gradient(180deg, oklch(0.11 0.012 262) 0%, oklch(0.08 0.010 262) 100%);
-    background-attachment: fixed;
-  }
-
-  /* Subtle grain over the whole app */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-    opacity: 0.4;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  }
-
-  ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-  ::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: oklch(0.36 0.012 262 / 0.6);
-    border-radius: 99px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: oklch(0.48 0.014 262 / 0.8);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 }
 
-/* ── Glass utilities ─────────────────────────────────────────── */
-.glass-panel {
-  background: var(--panel-bg);
-  backdrop-filter: blur(var(--panel-glass-blur)) saturate(140%);
-  -webkit-backdrop-filter: blur(var(--panel-glass-blur)) saturate(140%);
-  border-color: var(--panel-border);
-}
-.glass-header {
-  background: var(--panel-header);
-  backdrop-filter: blur(calc(var(--panel-glass-blur) - 4px)) saturate(140%);
-  -webkit-backdrop-filter: blur(calc(var(--panel-glass-blur) - 4px)) saturate(140%);
+/* ───── Ambient mesh motion (matching glass-ui) ───── */
+@keyframes gg-orb-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(2%, -3%, 0) scale(1.05);
+  }
 }
 
-/* Glow utilities */
-.glow-primary       { box-shadow: 0 0 24px var(--glow); }
-.glow-primary-strong{ box-shadow: 0 0 48px var(--glow-strong); }
-.text-glow          { text-shadow: 0 0 20px oklch(0.74 0.18 262 / 0.55); }
-
-/* Smooth focus ring used across the whole app */
-.focus-ring {
-  transition: box-shadow 160ms cubic-bezier(.2,.8,.2,1), border-color 160ms;
-}
-.focus-ring:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 35%, transparent);
-}
-
-/* Card hover micro-interaction */
-.card-interactive {
-  transition: transform 220ms cubic-bezier(.2,.8,.2,1),
-              box-shadow 220ms cubic-bezier(.2,.8,.2,1),
-              border-color 160ms;
+.gg-orb {
+  animation: gg-orb-drift 18s ease-in-out infinite;
   will-change: transform;
 }
-.card-interactive:hover {
-  transform: translateY(-1px);
-  border-color: color-mix(in oklch, var(--primary) 40%, var(--panel-border));
-  box-shadow: 0 8px 24px oklch(0 0 0 / 0.35), 0 0 0 1px color-mix(in oklch, var(--primary) 25%, transparent);
+
+.gg-orb-2 {
+  animation-duration: 22s;
+  animation-delay: -6s;
 }
 
-/* Slider styling */
-input[type='range'] {
+.gg-orb-3 {
+  animation-duration: 26s;
+  animation-delay: -12s;
+}
+
+/* ───── Thin glass scrollbar ───── */
+.gg-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--gg-scroll-thumb) transparent;
+}
+
+.gg-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.gg-scroll::-webkit-scrollbar-thumb {
+  background: var(--gg-scroll-thumb);
+  border-radius: 999px;
+}
+
+.gg-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ───── Core glass surfaces (matching glass-ui) ───── */
+.gg-glass {
+  background: var(--gg-glass-tint);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid var(--gg-glass-border);
+}
+
+.gg-glass-inset {
+  box-shadow:
+    inset 0 1px 0 0 var(--gg-glass-inset-light),
+    0 1px 2px 0 var(--gg-glass-inset-dark);
+}
+
+.focus-ring:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--primary) 45%, transparent);
+}
+
+/* ───── Precision iOS-style Range Slider ───── */
+input.gg-range[type='range'] {
   -webkit-appearance: none;
   appearance: none;
-  height: 4px;
-  background: linear-gradient(90deg,
-    color-mix(in oklch, var(--primary) 80%, transparent) 0%,
-    color-mix(in oklch, var(--primary) 80%, transparent) var(--_v, 50%),
-    oklch(0.30 0.012 262 / 0.5) var(--_v, 50%),
-    oklch(0.30 0.012 262 / 0.5) 100%);
-  border-radius: 99px;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  cursor: pointer;
+  background: linear-gradient(
+    90deg,
+    var(--foreground) 0%,
+    var(--foreground) var(--slider-pct, 0%),
+    var(--gg-track-bg) var(--slider-pct, 0%),
+    var(--gg-track-bg) 100%
+  );
+  transition: opacity 150ms ease;
 }
-input[type='range']::-webkit-slider-thumb {
+
+input.gg-range[type='range']::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--primary);
-  border: 2px solid oklch(0.97 0.005 262);
-  box-shadow: 0 0 0 0 oklch(0.74 0.18 262 / 0);
-  transition: box-shadow 160ms;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 140ms ease;
 }
-input[type='range']::-webkit-slider-thumb:hover {
-  box-shadow: 0 0 0 6px oklch(0.74 0.18 262 / 0.18);
+
+input.gg-range[type='range']::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
-input[type='range']::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--primary);
-  border: 2px solid oklch(0.97 0.005 262);
+
+input.gg-range[type='range']:active::-webkit-slider-thumb {
+  transform: scale(0.98);
+}
+
+input.gg-range[type='range']::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
 }

@@ -1,6 +1,14 @@
 'use client'
 
-import { createContext, useContext, useState, useCallback, type ReactNode } from 'react'
+import {
+  createContext,
+  useContext,
+  useState,
+  useCallback,
+  useEffect,
+  useMemo,
+  type ReactNode,
+} from 'react'
 import { PRESETS, type TechStack } from './presets'
 import { UI_TYPES } from './ui-types'
 import { getBrandSystemById } from './brand-systems'
@@ -8,9 +16,12 @@ import {
   DEFAULT_BRAND,
   DEFAULT_LIVE,
   type BrandTokens,
+  type DarkMode,
   type LiveParameters,
+  type SpacingDensity,
 } from './parameters'
 import type { PlaygroundState } from './prompt-generator'
+import type { WallpaperId } from '@/components/playground/Wallpaper'
 
 export type CenterView = 'browser' | 'markdown' | 'tokens'
 
@@ -18,6 +29,15 @@ interface PlaygroundContextValue {
   state: PlaygroundState
   view: CenterView
   setView: (v: CenterView) => void
+  wallpaper: WallpaperId
+  setWallpaper: (id: WallpaperId) => void
+  customWallpaper: string | null
+  setCustomWallpaper: (dataUrl: string | null) => void
+  shareUrl: string
+  presetsOpen: boolean
+  setPresetsOpen: (open: boolean) => void
+  shortcutsOpen: boolean
+  setShortcutsOpen: (open: boolean) => void
   setPreset: (id: string) => void
   setDesignSystem: (id: string | null) => void
   setUIType: (id: string) => void
@@ -38,6 +58,8 @@ const defaultOverrides: PlaygroundState['overrides'] = {
   fontBody: '',
 }
 
+const VALID_WALLPAPERS: WallpaperId[] = ['aurora', 'sunset', 'ocean', 'ember', 'mono', 'custom']
+
 const PlaygroundContext = createContext<PlaygroundContextValue | null>(null)
 
 export function PlaygroundProvider({
@@ -47,6 +69,7 @@ export function PlaygroundProvider({
   children: ReactNode
   initialView?: CenterView
 }) {
+  const [hydrated, setHydrated] = useState(false)
   const [state, setState] = useState<PlaygroundState>({
     preset: PRESETS[0],
     uiType: UI_TYPES[0],
@@ -56,6 +79,101 @@ export function PlaygroundProvider({
     live: { ...DEFAULT_LIVE },
   })
   const [view, setView] = useState<CenterView>(initialView)
+  const [wallpaper, setWallpaper] = useState<WallpaperId>('aurora')
+  const [customWallpaper, setCustomWallpaper] = useState<string | null>(null)
+  const [presetsOpen, setPresetsOpen] = useState(false)
+  const [shortcutsOpen, setShortcutsOpen] = useState(false)
+
+  // Hydrate from URL query params once on mount
+  useEffect(() => {
+    try {
+      const sp = new URLSearchParams(window.location.search)
+      const uiId = sp.get('ui')
+      const presetId = sp.get('preset')
+      const brandId = sp.get('brand')
+      const wpId = sp.get('wp') as WallpaperId | null
+      const stack = sp.get('stack') as TechStack | null
+      const name = sp.get('name')
+      const dm = sp.get('dm') as DarkMode | null
+      const density = sp.get('density') as SpacingDensity | null
+      const hue = sp.get('hue')
+      const spacing = sp.get('space')
+      const scale = sp.get('scale')
+      const opacity = sp.get('alpha')
+
+      if (wpId && VALID_WALLPAPERS.includes(wpId) && wpId !== 'custom') {
+        setWallpaper(wpId)
+      }
+
+      setState((prev) => {
+        const matchedUi = uiId ? UI_TYPES.find((u) => u.id === uiId) : undefined
+        const matchedBrand = brandId ? getBrandSystemById(brandId) : null
+        const matchedPreset = matchedBrand
+          ? PRESETS.find((p) => p.id === matchedBrand.basePresetId)
+          : presetId
+            ? PRESETS.find((p) => p.id === presetId)
+            : undefined
+
+        return {
+          ...prev,
+          preset: matchedPreset ?? prev.preset,
+          uiType: matchedUi ?? prev.uiType,
+          techStack: stack ?? prev.techStack,
+          brand: {
+            ...prev.brand,
+            brandName: name ?? prev.brand.brandName,
+            designSystem: matchedBrand ? matchedBrand.id : prev.brand.designSystem,
+            darkMode: dm ?? (matchedBrand ? matchedBrand.defaultDarkMode : prev.brand.darkMode),
+            spacingDensity:
+              density ?? (matchedBrand ? matchedBrand.defaultDensity : prev.brand.spacingDensity),
+          },
+          live: {
+            hueShift: hue != null ? Number(hue) || 0 : prev.live.hueShift,
+            sectionSpacing: spacing != null ? Number(spacing) || 48 : prev.live.sectionSpacing,
+            fontScale: scale != null ? Number(scale) || 1 : prev.live.fontScale,
+            opacityLevel: opacity != null ? Number(opacity) || 1 : prev.live.opacityLevel,
+          },
+        }
+      })
+    } catch {
+      /* ignore malformed URL params */
+    }
+    setHydrated(true)
+  }, [])
+
+  const queryString = useMemo(() => {
+    const sp = new URLSearchParams()
+    sp.set('ui', state.uiType.id)
+    if (state.brand.designSystem) {
+      sp.set('brand', state.brand.designSystem)
+    } else {
+      sp.set('preset', state.preset.id)
+    }
+    if (wallpaper !== 'aurora' && wallpaper !== 'custom') sp.set('wp', wallpaper)
+    if (state.techStack !== 'next') sp.set('stack', state.techStack)
+    if (state.brand.brandName && state.brand.brandName !== 'Acme') {
+      sp.set('name', state.brand.brandName)
+    }
+    if (state.brand.darkMode !== 'both') sp.set('dm', state.brand.darkMode)
+    if (state.brand.spacingDensity !== 'normal') sp.set('density', state.brand.spacingDensity)
+    if (state.live.hueShift !== 0) sp.set('hue', String(state.live.hueShift))
+    if (state.live.sectionSpacing !== 48) sp.set('space', String(state.live.sectionSpacing))
+    if (state.live.fontScale !== 1) sp.set('scale', state.live.fontScale.toFixed(2))
+    if (state.live.opacityLevel !== 1) sp.set('alpha', state.live.opacityLevel.toFixed(2))
+    return sp.toString()
+  }, [state, wallpaper])
+
+  // Sync URL silently
+  useEffect(() => {
+    if (!hydrated || typeof window === 'undefined') return
+    const nextUrl = `${window.location.pathname}?${queryString}`
+    window.history.replaceState(null, '', nextUrl)
+  }, [hydrated, queryString])
+
+  const shareUrl = useMemo(() => {
+    if (typeof window === 'undefined') return ''
+    return `${window.location.origin}${window.location.pathname}?${queryString}`
+  }, [queryString])
 
   const setPreset = useCallback((id: string) => {
     const preset = PRESETS.find((p) => p.id === id)
@@ -153,6 +271,15 @@ export function PlaygroundProvider({
         state,
         view,
         setView,
+        wallpaper,
+        setWallpaper,
+        customWallpaper,
+        setCustomWallpaper,
+        shareUrl,
+        presetsOpen,
+        setPresetsOpen,
+        shortcutsOpen,
+        setShortcutsOpen,
         setPreset,
         setDesignSystem,
         setUIType,

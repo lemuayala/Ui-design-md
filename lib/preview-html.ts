@@ -2,946 +2,1124 @@ import { resolveTokens, type PlaygroundState } from './prompt-generator'
 import { SPACING_DENSITY_BASE } from './parameters'
 import { contrastRatio } from './color'
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
+// ─── Utilities ───────────────────────────────────────────────────────────────
 
-function resolvedPalette(state: PlaygroundState) {
+function esc(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
+function svgIcon(
+  name:
+    | 'layers'
+    | 'shield'
+    | 'bolt'
+    | 'chart'
+    | 'users'
+    | 'check'
+    | 'search'
+    | 'bag'
+    | 'arrow'
+    | 'globe'
+    | 'code'
+    | 'sliders'
+    | 'heart',
+  size = 16,
+): string {
+  const paths: Record<typeof name, string> = {
+    layers: '<path d="m12 2 9 4.9-9 4.9-9-4.9L12 2Z"/><path d="m3 12 9 4.9 9-4.9"/><path d="m3 17 9 4.9 9-4.9"/>',
+    shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+    bolt: '<path d="M13 2 3 14h8l-1 8 10-12h-8l1-8z"/>',
+    chart: '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    bag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+    arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+    globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+    code: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+    sliders: '<line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/>',
+    heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+  }
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">${paths[name]}</svg>`
+}
+
+function resolvedViewTokens(state: PlaygroundState) {
   const t = resolveTokens(state)
+  const primaryFg =
+    contrastRatio('#ffffff', t.primary) >= contrastRatio('#09090b', t.primary)
+      ? '#ffffff'
+      : '#09090b'
+  const surfaceHex =
+    typeof t.surface === 'string' && t.surface.startsWith('#') ? t.surface : t.background
+  const borderCss = t.border
+  const isGlass =
+    state.preset.id === 'glassmorphism' ||
+    t.activeBrandId === 'apple' ||
+    state.live.opacityLevel < 0.85
+
   return {
-    primary: t.primary,
-    secondary: t.secondary,
-    accent: t.accent,
-    background: t.background,
-    surface: t.surface,
-    text: t.text,
-    textMuted: t.textMuted,
-    border: t.border,
-    shadow: t.shadow,
-    activeBrandId: t.activeBrandId,
+    ...t,
+    surfaceHex,
+    borderCss,
+    primaryFg,
+    isGlass,
   }
 }
 
-function resolvedFonts(state: PlaygroundState) {
-  const t = resolveTokens(state)
-  return {
-    heading: t.fontHeading,
-    body: t.fontBody,
+// ─── Preset-specific CSS ─────────────────────────────────────────────────────
+
+function presetExtraCSS(state: PlaygroundState, v: ReturnType<typeof resolvedViewTokens>): string {
+  if (v.activeBrandId) {
+    return ''
   }
-}
+  const alphaPct = Math.round(state.live.opacityLevel * 100)
+  const glassPct = Math.max(6, Math.round(state.live.opacityLevel * 16))
 
-function resolvedRadius(state: PlaygroundState) {
-  return resolveTokens(state).radius
-}
-
-// ─── Preset-specific extras injected into <style> ────────────────────────────
-
-function presetExtraCSS(state: PlaygroundState): string {
-  const p = resolvedPalette(state)
   const extras: Record<string, string> = {
     glassmorphism: `
-      .glass {
-        background: rgba(255,255,255,0.07) !important;
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
-        border: 1px solid rgba(255,255,255,0.14) !important;
+      .uf-card {
+        background: color-mix(in srgb, #ffffff ${glassPct}%, transparent);
+        backdrop-filter: blur(20px) saturate(140%);
+        -webkit-backdrop-filter: blur(20px) saturate(140%);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 32px rgba(0, 0, 0, 0.3);
       }
-      .card { background: rgba(255,255,255,0.07) !important; border: 1px solid rgba(255,255,255,0.12) !important; }
+      .uf-nav {
+        background: rgba(15, 14, 23, 0.55);
+        backdrop-filter: blur(20px) saturate(140%);
+        -webkit-backdrop-filter: blur(20px) saturate(140%);
+      }
     `,
     neobrutalism: `
-      .card, button, input, select, textarea {
+      .uf-card, .btn-primary, .btn-ghost, .uf-input {
         border: 2px solid #1a1a1a !important;
         box-shadow: 4px 4px 0 #1a1a1a !important;
-        border-radius: 4px !important;
       }
       .btn-primary {
-        background: ${p.secondary} !important;
+        background: ${v.secondary} !important;
         color: #1a1a1a !important;
-        border: 2px solid #1a1a1a !important;
-        box-shadow: 4px 4px 0 #1a1a1a !important;
-        border-radius: 4px !important;
       }
-      .btn-primary:hover { transform: translate(2px, 2px) !important; box-shadow: 2px 2px 0 #1a1a1a !important; }
-      .btn-ghost { border: 2px solid #1a1a1a !important; box-shadow: 4px 4px 0 #1a1a1a !important; }
+      .btn-primary:hover {
+        transform: translate(2px, 2px) !important;
+        box-shadow: 2px 2px 0 #1a1a1a !important;
+      }
+      .uf-card {
+        background: color-mix(in srgb, ${v.surfaceHex} ${alphaPct}%, transparent);
+      }
     `,
     cyberpunk: `
-      .card {
-        border: 1px solid ${p.primary}55 !important;
-        box-shadow: 0 0 18px ${p.primary}22, inset 0 1px 0 ${p.primary}22 !important;
+      .uf-card {
+        border: 1px solid color-mix(in srgb, ${v.primary} 38%, transparent);
+        box-shadow: 0 0 22px color-mix(in srgb, ${v.primary} 14%, transparent), inset 0 1px 0 color-mix(in srgb, ${v.primary} 18%, transparent);
       }
-      h1, h2, h3 { text-shadow: 0 0 12px ${p.primary}88; }
       .btn-primary {
-        box-shadow: 0 0 16px ${p.primary}66 !important;
-        border: 1px solid ${p.primary} !important;
-      }
-      body::before {
-        content: '';
-        position: fixed;
-        top: 0; left: 0; right: 0; bottom: 0;
-        background: repeating-linear-gradient(0deg, transparent, transparent 3px, ${p.primary}06 3px, ${p.primary}06 4px);
-        pointer-events: none;
-        z-index: 9999;
+        box-shadow: 0 0 18px color-mix(in srgb, ${v.primary} 45%, transparent);
       }
     `,
     'retro-80s': `
-      body { background: #12001f !important; }
-      body::before {
-        content: '';
-        position: fixed;
-        top: 0; left: 0; right: 0; bottom: 0;
-        background: repeating-linear-gradient(0deg, transparent, transparent 2px, ${p.primary}08 2px, ${p.primary}08 3px);
-        pointer-events: none; z-index: 9999;
+      .uf-card {
+        border: 1px solid color-mix(in srgb, ${v.primary} 35%, transparent);
+        box-shadow: 0 0 24px color-mix(in srgb, ${v.primary} 20%, transparent);
       }
-      .card {
-        border: 1px solid ${p.primary}44 !important;
-        box-shadow: 0 0 24px ${p.primary}33, inset 0 1px 0 ${p.primary}22 !important;
-      }
-      .btn-primary { box-shadow: 0 0 20px ${p.primary}88 !important; }
-      h1, h2, h3 { text-transform: uppercase; letter-spacing: 0.08em; text-shadow: 0 0 16px ${p.primary}99; }
-    `,
-    'aurora-dark': `
-      .card {
-        background: linear-gradient(135deg, ${p.surface} 0%, color-mix(in srgb, ${p.primary} 5%, ${p.surface}) 100%) !important;
-        border: 1px solid color-mix(in srgb, ${p.primary} 18%, transparent) !important;
-        box-shadow: 0 0 28px ${p.primary}18 !important;
-      }
+      h1, h2 { letter-spacing: 0.04em; text-transform: uppercase; }
     `,
     editorial: `
-      body { font-family: 'Libre Baskerville', Georgia, serif !important; }
-      .card { border: none !important; border-top: 3px solid ${p.secondary} !important; box-shadow: none !important; border-radius: 0 !important; }
-      .btn-primary { border-radius: 0 !important; text-transform: uppercase; letter-spacing: 0.06em; font-size: 11px; }
+      .uf-card {
+        box-shadow: none;
+        border-radius: 0;
+        border: 1px solid var(--border);
+        border-top: 2px solid var(--primary);
+      }
+      .btn-primary, .btn-ghost { border-radius: 0; letter-spacing: 0.04em; text-transform: uppercase; font-size: 0.75rem; }
+    `,
+    'aurora-dark': `
+      .uf-card {
+        background: color-mix(in srgb, ${v.surfaceHex} ${alphaPct}%, transparent);
+        border: 1px solid color-mix(in srgb, ${v.primary} 20%, var(--border));
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), 0 0 24px color-mix(in srgb, ${v.primary} 8%, transparent);
+      }
     `,
   }
   return extras[state.preset.id] || ''
 }
 
-// ─── Base CSS ─────────────────────────────────────────────────────────────────
+// ─── Base Stylesheet ─────────────────────────────────────────────────────────
 
-function baseCSS(state: PlaygroundState): string {
-  const p = resolvedPalette(state)
-  const f = resolvedFonts(state)
-  const r = resolvedRadius(state)
+function baseCSS(
+  state: PlaygroundState,
+  v: ReturnType<typeof resolvedViewTokens>,
+  wallpaperBg?: string,
+): string {
   const { preset, live, brand } = state
-
-  // Brand systems always render their canonical background; generic presets
-  // use previewBg gradient when darkMode is 'both'.
-  const bg = p.activeBrandId
-    ? p.background
-    : brand.darkMode === 'both'
-      ? preset.previewBg
-      : p.background
-  const primaryFg =
-    contrastRatio('#ffffff', p.primary) >= contrastRatio('#09090b', p.primary)
-      ? '#ffffff'
-      : '#09090b'
   const baseUnit = SPACING_DENSITY_BASE[brand.spacingDensity]
-
-  // Density multiplier scales paddings of every section/card without
-  // touching individual templates.
   const densityMult =
-    brand.spacingDensity === 'compact' ? 0.78 :
-    brand.spacingDensity === 'spacious' ? 1.32 :
-    1
+    brand.spacingDensity === 'compact' ? 0.82 : brand.spacingDensity === 'spacious' ? 1.22 : 1
 
   const motionMs =
-    brand.animationLevel === 'none' ? 0 :
-    brand.animationLevel === 'minimal' ? 120 :
-    brand.animationLevel === 'moderate' ? 240 :
-    420
+    brand.animationLevel === 'none'
+      ? 0
+      : brand.animationLevel === 'minimal'
+        ? 120
+        : brand.animationLevel === 'moderate'
+          ? 220
+          : 380
 
-  // Icon library affects the visual weight of the small placeholder
-  // glyphs sprinkled across the templates.
   const iconWeight =
-    brand.iconLibrary === 'phosphor-react' ? 1.5 :
-    brand.iconLibrary === 'heroicons'      ? 1.25 :
-    1.75
-  const iconStrokeColor = `color-mix(in srgb, ${p.text} 60%, transparent)`
+    brand.iconLibrary === 'phosphor-react'
+      ? 1.5
+      : brand.iconLibrary === 'heroicons'
+        ? 1.4
+        : 1.8
 
-  // When animations are disabled, kill every transition globally.
-  const animationsKill =
+  const alphaPct = Math.round(live.opacityLevel * 100)
+  const blurPx = live.opacityLevel < 0.95 ? Math.round((1 - live.opacityLevel) * 24 + 6) : 0
+
+  const useStageWallpaper =
+    Boolean(wallpaperBg) &&
+    !v.activeBrandId &&
+    (preset.id === 'glassmorphism' || live.opacityLevel < 0.78)
+
+  const bg = useStageWallpaper
+    ? wallpaperBg!
+    : v.activeBrandId
+      ? v.background
+      : brand.darkMode === 'both'
+        ? preset.previewBg
+        : v.background
+
+  const richAnimations =
+    brand.animationLevel === 'rich'
+      ? `
+        @keyframes uf-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+        .uf-shell > * { animation: uf-enter 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+        .uf-card:hover { transform: translateY(-2px); }
+      `
+      : ''
+
+  const killAnimations =
     brand.animationLevel === 'none'
       ? `*, *::before, *::after { transition: none !important; animation: none !important; }`
       : ''
 
-  // Rich animation level adds a fade-in and gentle hover lifts.
-  const richAnimations =
-    brand.animationLevel === 'rich'
-      ? `
-        @keyframes uiforge-fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-        body > * { animation: uiforge-fade-in 480ms cubic-bezier(.2,.8,.2,1) both; }
-        .card:hover, button:hover { transform: translateY(-2px); }
-      `
-      : ''
-
   return `
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Lora:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&family=Orbitron:wght@700;900&family=Libre+Baskerville:wght@400;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Playfair+Display:wght@600;700;800&family=Lora:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Libre+Baskerville:wght@400;700&display=swap');
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    html, body {
-      width: 100%; height: 100%; overflow: hidden;
-      background: ${bg};
-      color: ${p.text};
-      font-family: ${f.body};
-      font-size: ${(14 * live.fontScale).toFixed(2)}px;
-      line-height: ${preset.lineHeight};
-      letter-spacing: ${preset.letterSpacing};
-    }
-
     :root {
-      --primary: ${p.primary};
-      --secondary: ${p.secondary};
-      --accent: ${p.accent};
-      --bg: ${p.background};
-      --surface: ${p.surface};
-      --text: ${p.text};
-      --text-muted: ${p.textMuted};
-      --border: ${p.border};
-      --radius: ${r};
-      --shadow: ${p.shadow};
-      --primary-fg: ${primaryFg};
-      --font-heading: ${f.heading};
+      --primary: ${v.primary};
+      --primary-fg: ${v.primaryFg};
+      --secondary: ${v.secondary};
+      --accent: ${v.accent};
+      --bg: ${v.background};
+      --surface-solid: ${v.surfaceHex};
+      --text: ${v.text};
+      --text-muted: ${v.textMuted};
+      --border: ${v.borderCss};
+      --radius: ${v.radius};
+      --shadow: ${v.shadow};
+      --font-heading: ${v.fontHeading};
+      --font-body: ${v.fontBody};
+      --font-mono: ${v.fontMono};
+      --font-scale: ${live.fontScale};
       --base-unit: ${baseUnit}px;
       --section-y: ${live.sectionSpacing}px;
-      --surface-alpha: ${live.opacityLevel};
+      --stack-gap: ${Math.max(12, Math.round(live.sectionSpacing * 0.42))}px;
+      --density: ${densityMult};
       --motion-ms: ${motionMs}ms;
-      --density-mult: ${densityMult};
-      --icon-stroke: ${iconWeight}px;
-      --icon-color: ${iconStrokeColor};
+      --icon-stroke: ${iconWeight};
     }
 
-    h1, h2, h3, h4 { font-family: var(--font-heading); font-weight: 700; line-height: 1.2; }
-    a { color: var(--primary); text-decoration: none; }
-    p { color: var(--text); }
+    html {
+      font-size: calc(15px * var(--font-scale));
+      height: 100%;
+    }
 
-    button {
-      cursor: pointer; border: none; outline: none;
-      font-family: inherit; font-size: inherit;
+    body {
+      min-height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      background: ${bg};
+      color: var(--text);
+      font-family: var(--font-body);
+      line-height: ${preset.lineHeight};
+      letter-spacing: ${preset.letterSpacing};
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .uf-ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .uf-orb-1 {
+      position: absolute;
+      top: -120px; left: -80px;
+      width: 420px; height: 420px;
+      border-radius: 999px;
+      background: radial-gradient(circle, color-mix(in srgb, var(--primary) 28%, transparent) 0%, transparent 70%);
+      filter: blur(40px);
+    }
+    .uf-orb-2 {
+      position: absolute;
+      bottom: -140px; right: -80px;
+      width: 440px; height: 440px;
+      border-radius: 999px;
+      background: radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, transparent) 0%, transparent 70%);
+      filter: blur(44px);
+    }
+
+    .uf-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .uf-container {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding-left: 1.75rem;
+      padding-right: 1.75rem;
+    }
+
+    .uf-section {
+      padding-top: var(--section-y);
+      padding-bottom: var(--section-y);
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-heading);
+      color: var(--text);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+    }
+
+    .uf-nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: color-mix(in srgb, var(--surface-solid) ${Math.min(95, alphaPct)}%, transparent);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .uf-card {
+      background: color-mix(in srgb, var(--surface-solid) ${alphaPct}%, transparent);
+      ${blurPx > 0 ? `backdrop-filter: blur(${blurPx}px); -webkit-backdrop-filter: blur(${blurPx}px);` : ''}
+      border: 1px solid var(--border);
       border-radius: var(--radius);
-      transition: all var(--motion-ms) cubic-bezier(.2,.8,.2,1);
-    }
-
-    input, select, textarea {
-      font-family: inherit;
-      border-radius: var(--radius);
-      transition: border-color var(--motion-ms);
-      outline: none;
-    }
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--primary) !important;
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
+      padding: calc(1.25rem * var(--density));
+      box-shadow: var(--shadow);
+      transition: transform var(--motion-ms) cubic-bezier(0.2, 0.8, 0.2, 1),
+                  border-color var(--motion-ms),
+                  box-shadow var(--motion-ms);
     }
 
     .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
       background: var(--primary);
       color: var(--primary-fg);
-      padding: calc(10px * var(--density-mult)) calc(20px * var(--density-mult));
-      font-weight: 600;
-      box-shadow: var(--shadow);
+      border: 1px solid transparent;
       border-radius: var(--radius);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      padding: calc(0.6rem * var(--density)) calc(1.15rem * var(--density));
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all var(--motion-ms) cubic-bezier(0.2, 0.8, 0.2, 1);
     }
-    .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
 
     .btn-ghost {
-      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      background: color-mix(in srgb, var(--text) 4%, transparent);
       color: var(--text);
-      padding: calc(10px * var(--density-mult)) calc(20px * var(--density-mult));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: calc(0.6rem * var(--density)) calc(1.15rem * var(--density));
+      font-family: inherit;
+      font-size: 0.85rem;
       font-weight: 500;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all var(--motion-ms) cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .btn-ghost:hover { background: color-mix(in srgb, var(--text) 9%, transparent); }
+
+    .uf-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-    }
-    .btn-ghost:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
-
-    .card {
-      background: color-mix(in srgb, var(--surface) calc(var(--surface-alpha) * 100%), transparent);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: calc(18px * var(--density-mult)) !important;
-      box-shadow: var(--shadow);
-      transition: transform var(--motion-ms) cubic-bezier(.2,.8,.2,1),
-                  box-shadow var(--motion-ms) cubic-bezier(.2,.8,.2,1),
-                  border-color var(--motion-ms);
-    }
-
-    /* Section spacing slider applies vertical rhythm across every wide
-       section in templates. */
-    section {
-      padding-top: var(--section-y) !important;
-      padding-bottom: var(--section-y) !important;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 10px;
+      gap: 0.4rem;
+      padding: 0.25rem 0.7rem;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 0.75rem;
       font-weight: 600;
-      background: color-mix(in srgb, var(--primary) 15%, transparent);
+      background: color-mix(in srgb, var(--primary) 14%, transparent);
       color: var(--primary);
-      border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+      border: 1px solid color-mix(in srgb, var(--primary) 28%, transparent);
     }
 
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 8px;
-      border-radius: 4px;
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+    .uf-input {
+      width: 100%;
+      padding: calc(0.6rem * var(--density)) 0.85rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface-solid) ${alphaPct}%, transparent);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color var(--motion-ms), box-shadow var(--motion-ms);
+    }
+    .uf-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
     }
 
-    /* Mock icons used in placeholders: respect chosen library weight */
-    .ui-icon {
-      width: 1em;
-      height: 1em;
-      display: inline-block;
-      border: var(--icon-stroke) solid var(--icon-color);
-      border-radius: 3px;
-      ${brand.iconLibrary === 'heroicons' ? 'background: var(--icon-color); border-color: transparent;' : ''}
+    /* Responsive Grids */
+    .uf-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+    .uf-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.15rem; }
+    .uf-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem; }
+    .uf-dash-split { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 1.15rem; }
+    .uf-app-layout { display: flex; min-height: 100vh; }
+    .uf-sidebar {
+      width: 220px;
+      flex-shrink: 0;
+      border-right: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface-solid) ${alphaPct}%, transparent);
+      display: flex;
+      flex-direction: column;
+    }
+    .uf-auth-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(340px, 440px); min-height: 100vh; }
+    .uf-hide-mobile { display: flex; }
+
+    @media (max-width: 860px) {
+      .uf-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .uf-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .uf-dash-split { grid-template-columns: 1fr; }
+      .uf-auth-layout { grid-template-columns: 1fr; }
+      .uf-auth-aside { display: none !important; }
+      .uf-sidebar { width: 180px; }
     }
 
-    ::-webkit-scrollbar { width: 4px; }
+    @media (max-width: 600px) {
+      .uf-container { padding-left: 1rem; padding-right: 1rem; }
+      .uf-grid-4, .uf-grid-3, .uf-grid-2 { grid-template-columns: 1fr; }
+      .uf-sidebar { display: none; }
+      .uf-hide-mobile { display: none !important; }
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
 
-    ${presetExtraCSS(state)}
-
+    ${presetExtraCSS(state, v)}
     ${richAnimations}
-
-    ${animationsKill}
+    ${killAnimations}
   `
 }
 
-// ─── LANDING PAGE ────────────────────────────────────────────────────────────
+function brandMark(brandName: string): string {
+  return `
+    <div style="display:flex;align-items:center;gap:0.6rem;">
+      <div style="width:1.75rem;height:1.75rem;border-radius:calc(var(--radius) * 0.65 + 3px);background:var(--primary);color:var(--primary-fg);display:flex;align-items:center;justify-content:center;font-family:var(--font-heading);font-weight:700;font-size:0.8rem;">
+        ${esc(brandName.slice(0, 1).toUpperCase())}
+      </div>
+      <span style="font-family:var(--font-heading);font-weight:700;font-size:0.95rem;letter-spacing:-0.02em;">${esc(brandName)}</span>
+    </div>
+  `
+}
 
-function landingHTML(state: PlaygroundState): string {
-  const p = resolvedPalette(state)
-  const f = resolvedFonts(state)
-  const r = resolvedRadius(state)
-  const isGlass = state.preset.id === 'glassmorphism'
-  const cardClass = isGlass ? 'card glass' : 'card'
+// ─── 1. LANDING PAGE ─────────────────────────────────────────────────────────
+
+function landingHTML(state: PlaygroundState, v: ReturnType<typeof resolvedViewTokens>): string {
+  const kw1 = state.brand.brandKeywords[0] || 'modern'
+  const kw2 = state.brand.brandKeywords[1] || 'precision'
+  const features = [
+    {
+      icon: svgIcon('bolt', 18),
+      title: 'Instant token pipeline',
+      desc: 'Synchronize OKLch color scales, typography rhythm, and elevation variables across every target repository.',
+    },
+    {
+      icon: svgIcon('layers', 18),
+      title: 'Composable primitives',
+      desc: 'Accessible building blocks engineered with predictable states, keyboard navigation, and zero visual drift.',
+    },
+    {
+      icon: svgIcon('shield', 18),
+      title: 'Verified WCAG contrast',
+      desc: 'Automated AA contrast ratios across surfaces, muted labels, focus rings, and interactive callouts.',
+    },
+  ]
 
   return `
-  <div style="height:100vh;overflow-y:auto;background:${p.background};">
-    <!-- Nav -->
-    <nav style="position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:12px 28px;background:${isGlass ? 'rgba(255,255,255,0.05)' : p.surface};backdrop-filter:${isGlass ? 'blur(16px)' : 'none'};border-bottom:1px solid ${p.border};">
-      <div style="display:flex;align-items:center;gap:9px;">
-        <div style="width:30px;height:30px;border-radius:8px;background:${p.primary};display:flex;align-items:center;justify-content:center;">
-          <div style="width:14px;height:14px;background:${p.background};border-radius:3px;opacity:0.9;"></div>
+  <div class="uf-shell">
+    <header class="uf-nav">
+      <div class="uf-container" style="height:3.75rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;">
+        ${brandMark(v.brandName)}
+        <nav class="uf-hide-mobile" style="align-items:center;gap:1.6rem;font-size:0.85rem;color:var(--text-muted);">
+          <span>Features</span>
+          <span>Architecture</span>
+          <span>Pricing</span>
+          <span>Changelog</span>
+        </nav>
+        <div style="display:flex;align-items:center;gap:0.6rem;">
+          <button class="btn-ghost uf-hide-mobile">Sign in</button>
+          <button class="btn-primary">Get started ${svgIcon('arrow', 14)}</button>
         </div>
-        <span style="font-family:${f.heading};font-weight:700;font-size:15px;letter-spacing:-0.02em;">Acme</span>
       </div>
-      <div style="display:flex;align-items:center;gap:22px;">
-        <span style="font-size:12px;color:${p.textMuted};cursor:pointer;">Product</span>
-        <span style="font-size:12px;color:${p.textMuted};cursor:pointer;">Pricing</span>
-        <span style="font-size:12px;color:${p.textMuted};cursor:pointer;">Blog</span>
-        <span style="font-size:12px;color:${p.textMuted};cursor:pointer;">Docs</span>
-        <button class="btn-ghost" style="font-size:11px;padding:6px 14px;">Log in</button>
-        <button class="btn-primary" style="font-size:11px;padding:6px 14px;">Get started</button>
-      </div>
-    </nav>
+    </header>
 
-    <!-- Hero -->
-    <section style="text-align:center;padding:60px 28px 44px;">
-      <div class="badge" style="margin-bottom:18px;">
-        <span style="width:6px;height:6px;border-radius:50%;background:${p.primary};display:inline-block;margin-right:5px;"></span>
-        Launching v2.0 — What's new
-      </div>
-      <h1 style="font-family:${f.heading};font-size:clamp(30px,5vw,52px);font-weight:800;line-height:1.1;max-width:640px;margin:0 auto 18px;letter-spacing:-0.03em;">
-        Build&nbsp;stunning&nbsp;UIs<br/>
-        <span style="color:${p.primary};">10&times; faster</span>
-      </h1>
-      <p style="color:${p.textMuted};font-size:14px;line-height:1.65;max-width:420px;margin:0 auto 28px;">
-        The design-to-code platform built for modern teams. Ship pixel-perfect interfaces without the overhead.
-      </p>
-      <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:44px;">
-        <button class="btn-primary" style="font-size:13px;padding:11px 22px;">Start for free</button>
-        <button class="btn-ghost" style="font-size:13px;padding:11px 22px;">Watch demo</button>
-      </div>
-      <!-- Hero image placeholder -->
-      <div style="max-width:680px;margin:0 auto;border-radius:${r};border:1px solid ${p.border};background:${isGlass ? 'rgba(255,255,255,0.04)' : p.surface};padding:16px;box-shadow:${state.preset.shadow};">
-        <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;">
-          <div style="width:10px;height:10px;border-radius:50%;background:#ff5f57;"></div>
-          <div style="width:10px;height:10px;border-radius:50%;background:#febc2e;"></div>
-          <div style="width:10px;height:10px;border-radius:50%;background:#28c840;"></div>
-          <div style="flex:1;height:14px;border-radius:4px;background:${p.border};margin-left:8px;"></div>
+    <section class="uf-section">
+      <div class="uf-container" style="text-align:center;">
+        <div class="uf-badge" style="margin-bottom:1.25rem;">
+          <span style="width:6px;height:6px;border-radius:50%;background:var(--primary);"></span>
+          Release 2.4 · Built for ${esc(kw1)} teams
         </div>
-        <div style="height:120px;border-radius:${r};background:linear-gradient(135deg,${p.primary}22,${p.accent}22);display:flex;align-items:center;justify-content:center;">
-          <span style="font-family:${f.heading};font-size:13px;color:${p.textMuted};">Your product preview</span>
+        <h1 style="font-size:clamp(2.1rem,4.5vw,3.5rem);font-weight:800;max-width:16ch;margin:0 auto 1.1rem;">
+          Design interfaces with <span style="color:var(--primary);">${esc(kw2)}</span>.
+        </h1>
+        <p style="color:var(--text-muted);font-size:1rem;max-width:52ch;margin:0 auto 1.85rem;">
+          ${esc(v.brandName)} unifies design tokens, responsive layouts, and production specs so engineering teams and AI agents ship cohesive software.
+        </p>
+        <div style="display:flex;align-items:center;justify-content:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:calc(var(--section-y) * 0.85);">
+          <button class="btn-primary" style="padding:0.75rem 1.4rem;font-size:0.9rem;">Start building ${svgIcon('arrow', 15)}</button>
+          <button class="btn-ghost" style="padding:0.75rem 1.4rem;font-size:0.9rem;">${svgIcon('code', 15)} Documentation</button>
+        </div>
+
+        <!-- Product showcase window -->
+        <div class="uf-card" style="max-width:920px;margin:0 auto;text-align:left;padding:1rem;">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:0.85rem;margin-bottom:1rem;border-bottom:1px solid var(--border);">
+            <div style="display:flex;align-items:center;gap:0.4rem;">
+              <span style="width:9px;height:9px;border-radius:50%;background:var(--border);"></span>
+              <span style="width:9px;height:9px;border-radius:50%;background:var(--border);"></span>
+              <span style="width:9px;height:9px;border-radius:50%;background:var(--border);"></span>
+            </div>
+            <span style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted);">workspace / tokens.config.ts</span>
+            <span class="uf-badge" style="font-size:0.68rem;padding:0.15rem 0.55rem;">Synced</span>
+          </div>
+          <div class="uf-grid-3">
+            ${[
+              { label: 'Deployments', val: '1,482', delta: '+18.4%' },
+              { label: 'Median LCP', val: '0.64s', delta: '-24%' },
+              { label: 'Token Coverage', val: '99.2%', delta: 'WCAG AA' },
+            ]
+              .map(
+                (stat) => `
+              <div style="padding:1rem;border-radius:calc(var(--radius) * 0.8);border:1px solid var(--border);background:color-mix(in srgb, var(--text) 3%, transparent);">
+                <p style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.45rem;">${stat.label}</p>
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:0.5rem;">
+                  <span style="font-family:var(--font-heading);font-size:1.45rem;font-weight:700;">${stat.val}</span>
+                  <span style="font-family:var(--font-mono);font-size:0.72rem;color:var(--primary);font-weight:600;">${stat.delta}</span>
+                </div>
+              </div>`,
+              )
+              .join('')}
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Features -->
-    <section style="padding:0 28px 36px;">
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;">
-        ${[
-          { icon: '⚡', title: 'Blazing fast', desc: 'Sub-second builds with incremental compilation and smart caching baked in.' },
-          { icon: '🎨', title: 'Design-first', desc: 'Import from Figma, export clean code. Zero design-developer friction.' },
-          { icon: '🔒', title: 'Enterprise-ready', desc: 'SOC 2 certified. SSO, audit logs, and role-based access out of the box.' },
-        ].map(({ icon, title, desc }) => `
-        <div class="${cardClass}">
-          <div style="font-size:22px;margin-bottom:10px;">${icon}</div>
-          <h3 style="font-family:${f.heading};font-size:13px;font-weight:700;margin-bottom:6px;">${title}</h3>
-          <p style="font-size:11px;color:${p.textMuted};line-height:1.55;">${desc}</p>
-        </div>`).join('')}
-      </div>
-    </section>
-
-    <!-- Social proof -->
-    <section style="padding:0 28px 40px;text-align:center;">
-      <p style="font-size:11px;color:${p.textMuted};margin-bottom:14px;text-transform:uppercase;letter-spacing:0.08em;">Trusted by teams at</p>
-      <div style="display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap;">
-        ${['Stripe', 'Linear', 'Vercel', 'Notion', 'Figma'].map(name => `
-        <span style="font-family:${f.heading};font-size:13px;font-weight:700;color:${p.textMuted};opacity:0.5;">${name}</span>`).join('')}
+    <section class="uf-section" style="padding-top:0;">
+      <div class="uf-container">
+        <div class="uf-grid-3">
+          ${features
+            .map(
+              (f) => `
+            <div class="uf-card">
+              <div style="width:2.25rem;height:2.25rem;border-radius:calc(var(--radius) * 0.75);background:color-mix(in srgb, var(--primary) 14%, transparent);color:var(--primary);display:flex;align-items:center;justify-content:center;margin-bottom:0.9rem;">
+                ${f.icon}
+              </div>
+              <h3 style="font-size:1rem;font-weight:700;margin-bottom:0.45rem;">${f.title}</h3>
+              <p style="font-size:0.85rem;color:var(--text-muted);line-height:1.6;">${f.desc}</p>
+            </div>`,
+            )
+            .join('')}
+        </div>
       </div>
     </section>
   </div>`
 }
 
-// ─── DASHBOARD ───────────────────────────────────────────────────────────────
+// ─── 2. DASHBOARD ────────────────────────────────────────────────────────────
 
-function dashboardHTML(state: PlaygroundState): string {
-  const p = resolvedPalette(state)
-  const f = resolvedFonts(state)
-  const r = resolvedRadius(state)
+function dashboardHTML(state: PlaygroundState, v: ReturnType<typeof resolvedViewTokens>): string {
+  void state
   const metrics = [
-    { label: 'Total Revenue', value: '$48,295', delta: '+12.4%', up: true },
-    { label: 'Active Users',  value: '2,840',   delta: '+8.1%',  up: true },
-    { label: 'Conversion',    value: '3.24%',   delta: '-0.3%',  up: false },
-    { label: 'Avg. Session',  value: '4m 32s',  delta: '+1.2%',  up: true },
+    { label: 'Net Revenue', value: '$128,430', delta: '+14.2%', up: true },
+    { label: 'Active Workspaces', value: '4,912', delta: '+9.4%', up: true },
+    { label: 'API Latency (p95)', value: '42 ms', delta: '-6.1%', up: true },
+    { label: 'Churn Rate', value: '1.18%', delta: '+0.2%', up: false },
   ]
-  const nav = ['Overview', 'Analytics', 'Users', 'Revenue', 'Reports', 'Settings']
+  const rows = [
+    { id: 'INV-4092', customer: 'Linear Orbit Inc.', plan: 'Enterprise', amount: '$4,200', status: 'Paid' },
+    { id: 'INV-4091', customer: 'Northstar Labs', plan: 'Scale', amount: '$1,450', status: 'Paid' },
+    { id: 'INV-4090', customer: 'Atelier Studio', plan: 'Pro', amount: '$390', status: 'Pending' },
+    { id: 'INV-4089', customer: 'Kinetic Cloud', plan: 'Scale', amount: '$1,450', status: 'Paid' },
+  ]
 
   return `
-  <div style="display:flex;height:100vh;overflow:hidden;background:${p.background};">
-    <!-- Sidebar -->
-    <aside style="width:186px;background:${p.surface};border-right:1px solid ${p.border};display:flex;flex-direction:column;flex-shrink:0;">
-      <div style="padding:16px;border-bottom:1px solid ${p.border};">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <div style="width:28px;height:28px;border-radius:7px;background:${p.primary};display:flex;align-items:center;justify-content:center;">
-            <div style="width:12px;height:12px;background:${p.background};border-radius:2px;opacity:0.9;"></div>
-          </div>
-          <span style="font-family:${f.heading};font-weight:700;font-size:13px;">Acme&nbsp;HQ</span>
-        </div>
+  <div class="uf-app-layout">
+    <aside class="uf-sidebar">
+      <div style="padding:1.15rem 1.15rem;border-bottom:1px solid var(--border);">
+        ${brandMark(v.brandName)}
       </div>
-
-      <nav style="flex:1;padding:12px 8px;display:flex;flex-direction:column;gap:2px;">
-        <p style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:${p.textMuted};padding:4px 8px 6px;">Workspace</p>
-        ${nav.map((item, i) => `
-        <div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:${r};background:${i === 0 ? `color-mix(in srgb, ${p.primary} 14%, transparent)` : 'transparent'};cursor:pointer;transition:background 0.1s;">
-          <div style="width:14px;height:14px;border-radius:3px;background:${i === 0 ? p.primary : p.textMuted};opacity:${i === 0 ? 0.95 : 0.4};flex-shrink:0;"></div>
-          <span style="font-size:12px;color:${i === 0 ? p.text : p.textMuted};font-weight:${i === 0 ? 600 : 400};">${item}</span>
-          ${i === 2 ? `<span style="margin-left:auto;font-size:9px;font-weight:700;background:${p.primary};color:${p.background};border-radius:99px;padding:1px 6px;">12</span>` : ''}
-        </div>`).join('')}
+      <nav style="flex:1;padding:0.9rem 0.65rem;display:flex;flex-direction:column;gap:0.25rem;">
+        ${[
+          { name: 'Overview', icon: svgIcon('chart', 15), active: true },
+          { name: 'Customers', icon: svgIcon('users', 15), active: false },
+          { name: 'Deployments', icon: svgIcon('globe', 15), active: false },
+          { name: 'Tokens & API', icon: svgIcon('code', 15), active: false },
+          { name: 'Preferences', icon: svgIcon('sliders', 15), active: false },
+        ]
+          .map(
+            (item) => `
+          <div style="display:flex;align-items:center;gap:0.65rem;padding:0.55rem 0.75rem;border-radius:var(--radius);font-size:0.84rem;font-weight:${item.active ? 600 : 400};color:${item.active ? 'var(--text)' : 'var(--text-muted)'};background:${item.active ? 'color-mix(in srgb, var(--primary) 14%, transparent)' : 'transparent'};">
+            <span style="color:${item.active ? 'var(--primary)' : 'var(--text-muted)'};display:flex;">${item.icon}</span>
+            <span>${item.name}</span>
+          </div>`,
+          )
+          .join('')}
       </nav>
-
-      <div style="padding:12px;border-top:1px solid ${p.border};">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,${p.primary},${p.accent});display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-            <span style="font-family:${f.heading};font-size:11px;font-weight:700;color:${p.background};">AJ</span>
-          </div>
-          <div style="min-width:0;">
-            <p style="font-size:11px;font-weight:600;truncate;">Alex Johnson</p>
-            <p style="font-size:10px;color:${p.textMuted};truncate;">Pro plan</p>
-          </div>
+      <div style="padding:0.9rem 1rem;border-top:1px solid var(--border);display:flex;align-items:center;gap:0.65rem;">
+        <div style="width:2rem;height:2rem;border-radius:999px;background:color-mix(in srgb, var(--primary) 22%, var(--surface-solid));color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.75rem;flex-shrink:0;">LA</div>
+        <div style="min-width:0;overflow:hidden;">
+          <p style="font-size:0.8rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Workspace Admin</p>
+          <p style="font-size:0.7rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Production · v2.4</p>
         </div>
       </div>
     </aside>
 
-    <!-- Main -->
-    <main style="flex:1;overflow-y:auto;padding:20px 22px;min-width:0;">
-      <!-- Header -->
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+    <main style="flex:1;min-width:0;padding:1.6rem 2rem;display:flex;flex-direction:column;gap:var(--stack-gap);">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
         <div>
-          <h1 style="font-family:${f.heading};font-size:18px;font-weight:700;margin-bottom:3px;">Good&nbsp;morning,&nbsp;Alex</h1>
-          <p style="font-size:11px;color:${p.textMuted};">Sunday, May 4 &nbsp;·&nbsp; Here's your overview</p>
+          <h1 style="font-size:1.35rem;font-weight:700;">System Overview</h1>
+          <p style="font-size:0.82rem;color:var(--text-muted);margin-top:0.2rem;">Real-time telemetry across production regions.</p>
         </div>
-        <div style="display:flex;gap:8px;">
-          <button class="btn-ghost" style="font-size:11px;padding:7px 13px;">Export</button>
-          <button class="btn-primary" style="font-size:11px;padding:7px 13px;">+ New report</button>
+        <div style="display:flex;align-items:center;gap:0.6rem;">
+          <button class="btn-ghost">Export CSV</button>
+          <button class="btn-primary">New Deployment</button>
         </div>
       </div>
 
-      <!-- KPI grid -->
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:16px;">
-        ${metrics.map(m => `
-        <div class="card" style="padding:14px;">
-          <p style="font-size:9px;color:${p.textMuted};text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">${m.label}</p>
-          <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:4px;">
-            <span style="font-family:${f.heading};font-size:20px;font-weight:700;">${m.value}</span>
-            <span style="font-size:10px;font-weight:600;color:${m.up ? '#22c55e' : '#ef4444'};background:${m.up ? '#22c55e1a' : '#ef44441a'};padding:2px 6px;border-radius:4px;white-space:nowrap;">${m.delta}</span>
-          </div>
-        </div>`).join('')}
+      <div class="uf-grid-4">
+        ${metrics
+          .map(
+            (m) => `
+          <div class="uf-card">
+            <p style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.55rem;">${m.label}</p>
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:0.5rem;">
+              <span style="font-family:var(--font-heading);font-size:1.4rem;font-weight:700;font-variant-numeric:tabular-nums;">${m.value}</span>
+              <span style="font-family:var(--font-mono);font-size:0.72rem;font-weight:600;padding:0.15rem 0.45rem;border-radius:6px;color:${m.up ? '#22c55e' : '#ef4444'};background:${m.up ? 'rgba(34,197,94,0.12)' : 'rgba(239,68,68,0.12)'};">${m.delta}</span>
+            </div>
+          </div>`,
+          )
+          .join('')}
       </div>
 
-      <!-- Chart + recent -->
-      <div style="display:grid;grid-template-columns:2fr 1fr;gap:11px;">
-        <div class="card" style="padding:16px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-            <h3 style="font-family:${f.heading};font-size:13px;font-weight:600;">Revenue trend</h3>
-            <span style="font-size:10px;color:${p.textMuted};">Last 7 days</span>
+      <div class="uf-dash-split">
+        <div class="uf-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+            <div>
+              <h2 style="font-size:0.95rem;font-weight:700;">Throughput &amp; Requests</h2>
+              <p style="font-size:0.76rem;color:var(--text-muted);">Last 12 intervals · UTC</p>
+            </div>
+            <span class="uf-badge">99.98% uptime</span>
           </div>
-          <div style="display:flex;align-items:flex-end;gap:5px;height:72px;">
-            ${[28,45,38,62,55,80,68].map((h, i) => `
-            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;">
-              <div style="width:100%;background:${i === 5 ? p.primary : `color-mix(in srgb, ${p.primary} 38%, transparent)`};border-radius:3px 3px 0 0;height:${h}%;transition:height 0.3s;"></div>
-            </div>`).join('')}
-          </div>
-          <div style="display:flex;justify-content:space-between;margin-top:4px;">
-            ${['M','T','W','T','F','S','S'].map(d => `<span style="flex:1;text-align:center;font-size:9px;color:${p.textMuted};">${d}</span>`).join('')}
+          <div style="display:flex;align-items:flex-end;gap:0.5rem;height:9.5rem;padding-top:0.5rem;">
+            ${[34, 48, 42, 61, 56, 74, 68, 82, 77, 92, 86, 96]
+              .map(
+                (h, idx) => `
+              <div style="flex:1;height:100%;display:flex;align-items:flex-end;">
+                <div style="width:100%;height:${h}%;border-radius:4px 4px 0 0;background:${idx >= 9 ? 'var(--primary)' : 'color-mix(in srgb, var(--primary) 32%, transparent)'};"></div>
+              </div>`,
+              )
+              .join('')}
           </div>
         </div>
 
-        <div class="card" style="padding:16px;">
-          <h3 style="font-family:${f.heading};font-size:13px;font-weight:600;margin-bottom:12px;">Top channels</h3>
-          ${[
-            { name: 'Organic', pct: 42 },
-            { name: 'Referral', pct: 28 },
-            { name: 'Direct', pct: 18 },
-            { name: 'Social', pct: 12 },
-          ].map(ch => `
-          <div style="margin-bottom:9px;">
-            <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
-              <span style="font-size:10px;color:${p.textMuted};">${ch.name}</span>
-              <span style="font-size:10px;font-weight:600;">${ch.pct}%</span>
-            </div>
-            <div style="height:4px;border-radius:99px;background:${p.border};overflow:hidden;">
-              <div style="height:100%;width:${ch.pct}%;background:${p.primary};border-radius:99px;"></div>
-            </div>
-          </div>`).join('')}
+        <div class="uf-card">
+          <h2 style="font-size:0.95rem;font-weight:700;margin-bottom:1rem;">Traffic Split</h2>
+          <div style="display:flex;flex-direction:column;gap:0.85rem;">
+            ${[
+              { label: 'Edge SDK', pct: 48 },
+              { label: 'MCP Agents', pct: 29 },
+              { label: 'CLI Runners', pct: 15 },
+              { label: 'Webhooks', pct: 8 },
+            ]
+              .map(
+                (ch) => `
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:0.35rem;">
+                  <span style="color:var(--text-muted);">${ch.label}</span>
+                  <span style="font-family:var(--font-mono);font-weight:600;">${ch.pct}%</span>
+                </div>
+                <div style="height:6px;border-radius:999px;background:color-mix(in srgb, var(--text) 10%, transparent);overflow:hidden;">
+                  <div style="height:100%;width:${ch.pct}%;background:var(--primary);border-radius:999px;"></div>
+                </div>
+              </div>`,
+              )
+              .join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="uf-card" style="padding:0;overflow:hidden;">
+        <div style="padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+          <h2 style="font-size:0.92rem;font-weight:700;">Recent Invoices</h2>
+          <span style="font-size:0.75rem;color:var(--primary);font-weight:600;">View all</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:0.82rem;">
+            <thead>
+              <tr style="border-bottom:1px solid var(--border);text-align:left;color:var(--text-muted);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.05em;">
+                <th style="padding:0.7rem 1.25rem;">Invoice</th>
+                <th style="padding:0.7rem 1.25rem;">Customer</th>
+                <th style="padding:0.7rem 1.25rem;">Tier</th>
+                <th style="padding:0.7rem 1.25rem;">Status</th>
+                <th style="padding:0.7rem 1.25rem;text-align:right;">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows
+                .map(
+                  (r) => `
+                <tr style="border-bottom:1px solid var(--border);">
+                  <td style="padding:0.75rem 1.25rem;font-family:var(--font-mono);font-size:0.76rem;">${r.id}</td>
+                  <td style="padding:0.75rem 1.25rem;font-weight:500;">${r.customer}</td>
+                  <td style="padding:0.75rem 1.25rem;color:var(--text-muted);">${r.plan}</td>
+                  <td style="padding:0.75rem 1.25rem;">
+                    <span style="font-size:0.72rem;font-weight:600;padding:0.15rem 0.55rem;border-radius:999px;background:${r.status === 'Paid' ? 'rgba(34,197,94,0.14)' : 'rgba(245,158,11,0.15)'};color:${r.status === 'Paid' ? '#22c55e' : '#f59e0b'};">${r.status}</span>
+                  </td>
+                  <td style="padding:0.75rem 1.25rem;text-align:right;font-family:var(--font-mono);font-weight:600;">${r.amount}</td>
+                </tr>`,
+                )
+                .join('')}
+            </tbody>
+          </table>
         </div>
       </div>
     </main>
   </div>`
 }
 
-// ─── E-COMMERCE ──────────────────────────────────────────────────────────────
+// ─── 3. E-COMMERCE ───────────────────────────────────────────────────────────
 
-function ecommerceHTML(state: PlaygroundState): string {
-  const p = resolvedPalette(state)
-  const f = resolvedFonts(state)
-  const r = resolvedRadius(state)
+function ecommerceHTML(state: PlaygroundState, v: ReturnType<typeof resolvedViewTokens>): string {
+  void state
   const products = [
-    { name: 'Minimal Chair',  price: '$299', originalPrice: '$349', tag: 'New',  stars: 5 },
-    { name: 'Oak Desk Lamp',  price: '$129', originalPrice: '',      tag: 'Sale', stars: 4 },
-    { name: 'Linen Cushion',  price: '$79',  originalPrice: '',      tag: '',     stars: 4 },
-    { name: 'Ceramic Mug',    price: '$42',  originalPrice: '',      tag: 'Hot',  stars: 5 },
-    { name: 'Walnut Tray',    price: '$89',  originalPrice: '$110',  tag: '',     stars: 4 },
-    { name: 'Grid Notebook',  price: '$24',  originalPrice: '',      tag: '',     stars: 5 },
-  ]
-  const tagColors: Record<string, string> = { New: p.primary, Sale: '#ef4444', Hot: '#f59e0b' }
-
-  return `
-  <div style="background:${p.background};height:100vh;overflow:auto;font-family:${f.body};">
-    <nav style="display:flex;align-items:center;justify-content:space-between;padding:13px 20px;border-bottom:1px solid ${p.border};background:${p.surface};position:sticky;top:0;z-index:10;">
-      <span style="font-family:${f.heading};font-weight:800;font-size:15px;letter-spacing:-0.03em;">MAISON</span>
-      <div style="display:flex;align-items:center;gap:6px;background:${p.border}40;border-radius:${r};padding:6px 10px;flex:0 1 200px;">
-        <div style="width:12px;height:12px;border-radius:50%;border:1.5px solid ${p.textMuted};"></div>
-        <span style="font-size:11px;color:${p.textMuted};">Search products…</span>
-      </div>
-      <div style="display:flex;align-items:center;gap:18px;">
-        <span style="font-size:12px;color:${p.textMuted};cursor:pointer;">Catalog</span>
-        <span style="font-size:12px;color:${p.textMuted};cursor:pointer;">About</span>
-        <div style="position:relative;cursor:pointer;">
-          <div style="width:24px;height:22px;background:${p.border};border-radius:3px;"></div>
-          <span style="position:absolute;top:-5px;right:-5px;min-width:14px;height:14px;border-radius:99px;background:${p.primary};font-size:8px;display:flex;align-items:center;justify-content:center;color:${p.background};font-weight:700;padding:0 3px;">3</span>
-        </div>
-      </div>
-    </nav>
-
-    <div style="padding:16px 20px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-        <div>
-          <h2 style="font-family:${f.heading};font-size:15px;font-weight:700;">New Collection</h2>
-          <p style="font-size:10px;color:${p.textMuted};margin-top:2px;">42 products · Spring 2025</p>
-        </div>
-        <div style="display:flex;gap:8px;">
-          <div style="display:flex;gap:4px;">
-            ${['All','Furniture','Lighting','Decor'].map((c,i) => `<span style="font-size:10px;padding:4px 9px;border-radius:99px;cursor:pointer;border:1px solid ${i===0?p.primary:p.border};color:${i===0?p.primary:p.textMuted};">${c}</span>`).join('')}
-          </div>
-        </div>
-      </div>
-
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
-        ${products.map(prod => `
-        <div style="cursor:pointer;">
-          <div style="border-radius:${r};background:color-mix(in srgb, ${p.primary} 8%, ${p.surface});height:130px;position:relative;margin-bottom:9px;display:flex;align-items:center;justify-content:center;overflow:hidden;">
-            <div style="width:56px;height:56px;border-radius:${r};background:linear-gradient(135deg,${p.primary}44,${p.accent}33);"></div>
-            ${prod.tag ? `<span style="position:absolute;top:8px;left:8px;padding:2px 7px;border-radius:4px;background:${tagColors[prod.tag]||p.primary};color:${p.background};font-size:8px;font-weight:700;">${prod.tag}</span>` : ''}
-            <div style="position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:${p.background};border:1px solid ${p.border};display:flex;align-items:center;justify-content:center;font-size:12px;">♡</div>
-          </div>
-          <p style="font-size:12px;font-weight:600;margin-bottom:3px;">${prod.name}</p>
-          <div style="display:flex;align-items:center;gap:2px;margin-bottom:6px;">
-            ${'★'.repeat(prod.stars).split('').map(() => `<span style="font-size:9px;color:${p.accent};">★</span>`).join('')}
-            ${'☆'.repeat(5-prod.stars).split('').map(() => `<span style="font-size:9px;color:${p.border};">★</span>`).join('')}
-          </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;">
-            <div style="display:flex;align-items:center;gap:5px;">
-              <span style="font-size:13px;font-weight:700;color:${p.primary};">${prod.price}</span>
-              ${prod.originalPrice ? `<span style="font-size:10px;color:${p.textMuted};text-decoration:line-through;">${prod.originalPrice}</span>` : ''}
-            </div>
-            <button style="width:26px;height:26px;border-radius:50%;background:${p.primary};border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:${p.background};font-size:15px;font-weight:700;flex-shrink:0;">+</button>
-          </div>
-        </div>`).join('')}
-      </div>
-    </div>
-  </div>`
-}
-
-// ─── AUTH ─────────────────────────────────────────────────────────────────────
-
-function authHTML(state: PlaygroundState): string {
-  const p = resolvedPalette(state)
-  const f = resolvedFonts(state)
-  const r = resolvedRadius(state)
-  const inputStyle = `width:100%;padding:10px 12px;border-radius:${r};border:1px solid ${p.border};background:${p.surface};color:${p.text};font-size:12px;font-family:inherit;`
-
-  return `
-  <div style="background:${p.background};height:100vh;display:flex;overflow:hidden;">
-    <!-- Decorative left side (desktop) -->
-    <div style="flex:1;background:linear-gradient(145deg,${p.primary}22 0%,${p.accent}18 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;border-right:1px solid ${p.border};">
-      <div style="width:48px;height:48px;border-radius:14px;background:${p.primary};margin-bottom:18px;display:flex;align-items:center;justify-content:center;">
-        <div style="width:22px;height:22px;background:${p.background};border-radius:5px;opacity:0.9;"></div>
-      </div>
-      <h2 style="font-family:${f.heading};font-size:19px;font-weight:800;text-align:center;margin-bottom:10px;line-height:1.25;">The platform teams<br/>love to build with.</h2>
-      <p style="font-size:12px;color:${p.textMuted};text-align:center;line-height:1.6;max-width:220px;">Ship faster, collaborate better, and scale with confidence.</p>
-      <div style="display:flex;gap:-6px;margin-top:22px;">
-        ${['AJ','MB','SK','LT'].map((init,i) => `<div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,${p.primary},${p.accent});border:2px solid ${p.background};margin-left:${i?'-8px':0};display:flex;align-items:center;justify-content:center;"><span style="font-size:9px;font-weight:700;color:${p.background};">${init}</span></div>`).join('')}
-        <div style="width:28px;height:28px;border-radius:50%;background:${p.border};border:2px solid ${p.background};margin-left:-8px;display:flex;align-items:center;justify-content:center;"><span style="font-size:9px;color:${p.textMuted};">+48</span></div>
-      </div>
-    </div>
-
-    <!-- Form -->
-    <div style="width:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;background:${p.background};">
-      <div style="width:100%;">
-        <h2 style="font-family:${f.heading};font-size:20px;font-weight:700;margin-bottom:4px;">Welcome back</h2>
-        <p style="font-size:12px;color:${p.textMuted};margin-bottom:22px;">Sign in to your account</p>
-
-        <div style="display:flex;flex-direction:column;gap:11px;margin-bottom:14px;">
-          <div>
-            <label style="display:block;font-size:11px;font-weight:600;margin-bottom:5px;color:${p.text};">Email</label>
-            <input style="${inputStyle}" value="hello@example.com" readonly />
-          </div>
-          <div>
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
-              <label style="font-size:11px;font-weight:600;color:${p.text};">Password</label>
-              <a href="#" style="font-size:10px;color:${p.primary};">Forgot?</a>
-            </div>
-            <input type="password" style="${inputStyle}" value="password123" readonly />
-          </div>
-        </div>
-
-        <button class="btn-primary" style="width:100%;font-size:12px;padding:11px;justify-content:center;">Sign in</button>
-
-        <div style="display:flex;align-items:center;gap:8px;margin:14px 0;">
-          <div style="flex:1;height:1px;background:${p.border};"></div>
-          <span style="font-size:10px;color:${p.textMuted};">or continue with</span>
-          <div style="flex:1;height:1px;background:${p.border};"></div>
-        </div>
-
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <button class="btn-ghost" style="font-size:11px;padding:8px;justify-content:center;gap:5px;">
-            <div style="width:13px;height:13px;border-radius:50%;background:${p.textMuted};opacity:0.5;"></div>Google
-          </button>
-          <button class="btn-ghost" style="font-size:11px;padding:8px;justify-content:center;gap:5px;">
-            <div style="width:13px;height:13px;border-radius:2px;background:${p.textMuted};opacity:0.5;"></div>GitHub
-          </button>
-        </div>
-
-        <p style="text-align:center;font-size:11px;color:${p.textMuted};margin-top:16px;">
-          No account? <a href="#" style="color:${p.primary};font-weight:600;">Sign up free</a>
-        </p>
-      </div>
-    </div>
-  </div>`
-}
-
-// ─── PROFILE / SETTINGS ───────────────────────────────────────────────────────
-
-function profileHTML(state: PlaygroundState): string {
-  const p = resolvedPalette(state)
-  const f = resolvedFonts(state)
-  const r = resolvedRadius(state)
-  const inputStyle = `width:100%;padding:8px 12px;border-radius:${r};border:1px solid ${p.border};background:${p.surface};color:${p.text};font-size:12px;font-family:inherit;`
-  const tabs = ['Profile', 'Security', 'Notifications', 'Billing', 'Integrations']
-
-  return `
-  <div style="background:${p.background};height:100vh;overflow:auto;font-family:${f.body};">
-    <!-- Top bar -->
-    <div style="border-bottom:1px solid ${p.border};background:${p.surface};padding:12px 24px;display:flex;align-items:center;justify-content:space-between;">
-      <h1 style="font-family:${f.heading};font-size:15px;font-weight:700;">Account Settings</h1>
-      <button class="btn-primary" style="font-size:11px;padding:7px 14px;">Save changes</button>
-    </div>
-
-    <div style="display:flex;height:calc(100% - 49px);">
-      <!-- Settings nav -->
-      <aside style="width:160px;border-right:1px solid ${p.border};padding:14px 8px;background:${p.surface};flex-shrink:0;">
-        ${tabs.map((t,i) => `
-        <div style="padding:7px 10px;border-radius:${r};background:${i===0?`color-mix(in srgb,${p.primary} 12%,transparent)`:'transparent'};cursor:pointer;margin-bottom:2px;">
-          <span style="font-size:12px;color:${i===0?p.text:p.textMuted};font-weight:${i===0?600:400};">${t}</span>
-        </div>`).join('')}
-      </aside>
-
-      <!-- Content -->
-      <div style="flex:1;overflow-y:auto;padding:20px 24px;">
-        <!-- Avatar section -->
-        <div class="card" style="margin-bottom:14px;padding:18px;">
-          <div style="display:flex;align-items:center;gap:16px;margin-bottom:18px;">
-            <div style="position:relative;">
-              <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,${p.primary},${p.accent});display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                <span style="font-family:${f.heading};font-size:20px;font-weight:700;color:${p.background};">AJ</span>
-              </div>
-              <div style="position:absolute;bottom:0;right:0;width:18px;height:18px;border-radius:50%;background:${p.primary};border:2px solid ${p.background};display:flex;align-items:center;justify-content:center;cursor:pointer;">
-                <div style="width:8px;height:8px;background:${p.background};border-radius:1px;"></div>
-              </div>
-            </div>
-            <div>
-              <p style="font-weight:700;font-size:14px;margin-bottom:2px;">Alex Johnson</p>
-              <p style="font-size:11px;color:${p.textMuted};">alex@example.com · Pro plan</p>
-            </div>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <div>
-              <label style="display:block;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:${p.textMuted};margin-bottom:5px;">First name</label>
-              <input style="${inputStyle}" value="Alex" readonly />
-            </div>
-            <div>
-              <label style="display:block;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:${p.textMuted};margin-bottom:5px;">Last name</label>
-              <input style="${inputStyle}" value="Johnson" readonly />
-            </div>
-            <div style="grid-column:1/-1;">
-              <label style="display:block;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:${p.textMuted};margin-bottom:5px;">Bio</label>
-              <textarea style="${inputStyle}resize:none;height:56px;" readonly>Product designer & developer. Building things that matter.</textarea>
-            </div>
-          </div>
-        </div>
-
-        <!-- Danger zone -->
-        <div class="card" style="border-color:#ef444433;background:color-mix(in srgb,#ef4444 4%,${p.surface});">
-          <h3 style="font-size:12px;font-weight:700;color:#ef4444;margin-bottom:5px;">Danger Zone</h3>
-          <p style="font-size:11px;color:${p.textMuted};margin-bottom:12px;">Once you delete your account, there is no going back. Please be certain.</p>
-          <button style="padding:7px 14px;border-radius:${r};background:transparent;border:1px solid #ef4444;color:#ef4444;font-size:11px;font-weight:600;cursor:pointer;">Delete account</button>
-        </div>
-      </div>
-    </div>
-  </div>`
-}
-
-// ─── PRICING ─────────────────────────────────────────────────────────────────
-
-function pricingHTML(state: PlaygroundState): string {
-  const p = resolvedPalette(state)
-  const f = resolvedFonts(state)
-  const r = resolvedRadius(state)
-  const plans = [
-    {
-      name: 'Starter', price: '$0', period: 'forever free',
-      features: ['5 projects', '10 GB storage', 'Basic analytics', 'Email support'],
-      highlight: false,
-    },
-    {
-      name: 'Pro', price: '$29', period: 'per month',
-      features: ['Unlimited projects', '100 GB storage', 'Advanced analytics', 'Priority support', 'Custom domains'],
-      highlight: true,
-    },
-    {
-      name: 'Team', price: '$79', period: 'per month',
-      features: ['Everything in Pro', 'Team collaboration', 'SSO & SAML', 'API access', 'SLA 99.9%'],
-      highlight: false,
-    },
+    { name: 'Task Lamp 01', category: 'Lighting', price: '$180', tag: 'New' },
+    { name: 'Modular Desk Shelf', category: 'Workspace', price: '$240', tag: 'Bestseller' },
+    { name: 'Anodized Dock', category: 'Accessories', price: '$95', tag: '' },
+    { name: 'Merino Desk Mat', category: 'Textiles', price: '$68', tag: '' },
+    { name: 'Mechanical Keypad', category: 'Hardware', price: '$165', tag: 'Limited' },
+    { name: 'Studio Monitor Stand', category: 'Workspace', price: '$210', tag: '' },
   ]
 
   return `
-  <div style="background:${p.background};min-height:100vh;overflow:auto;padding:28px 20px;font-family:${f.body};">
-    <div style="text-align:center;margin-bottom:28px;">
-      <div class="badge" style="margin-bottom:12px;">Simple, transparent pricing</div>
-      <h1 style="font-family:${f.heading};font-size:26px;font-weight:800;line-height:1.15;margin-bottom:8px;letter-spacing:-0.02em;">
-        Choose the right plan
-      </h1>
-      <p style="font-size:12px;color:${p.textMuted};margin-bottom:16px;">Start free. Upgrade when you're ready.</p>
-
-      <!-- Toggle -->
-      <div style="display:inline-flex;align-items:center;gap:10px;background:${p.surface};border:1px solid ${p.border};border-radius:99px;padding:4px 14px;">
-        <span style="font-size:12px;font-weight:600;color:${p.primary};">Monthly</span>
-        <div style="width:32px;height:18px;border-radius:99px;background:${p.primary};cursor:pointer;position:relative;">
-          <div style="width:14px;height:14px;border-radius:50%;background:white;position:absolute;top:2px;right:2px;"></div>
+  <div class="uf-shell">
+    <header class="uf-nav">
+      <div class="uf-container" style="height:3.75rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;">
+        ${brandMark(v.brandName)}
+        <div class="uf-hide-mobile" style="flex:0 1 300px;align-items:center;gap:0.5rem;padding:0.45rem 0.85rem;border-radius:var(--radius);border:1px solid var(--border);background:color-mix(in srgb, var(--text) 4%, transparent);color:var(--text-muted);font-size:0.8rem;">
+          ${svgIcon('search', 14)}
+          <span>Search catalog…</span>
         </div>
-        <span style="font-size:12px;color:${p.textMuted};">Yearly <span style="color:${p.primary};font-weight:700;font-size:10px;margin-left:2px;">-20%</span></span>
-      </div>
-    </div>
-
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:620px;margin:0 auto;">
-      ${plans.map(plan => `
-      <div style="border-radius:${r};border:${plan.highlight ? `2px solid ${p.primary}` : `1px solid ${p.border}`};background:${plan.highlight ? `color-mix(in srgb,${p.primary} 7%,${p.surface})` : p.surface};padding:18px;position:relative;">
-        ${plan.highlight ? `
-        <div style="position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:${p.primary};color:${p.background};font-size:9px;font-weight:700;padding:3px 12px;border-radius:99px;white-space:nowrap;">MOST POPULAR</div>` : ''}
-        <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:${p.textMuted};margin-bottom:8px;">${plan.name}</p>
-        <div style="margin-bottom:14px;">
-          <span style="font-family:${f.heading};font-size:28px;font-weight:800;color:${plan.highlight ? p.primary : p.text};">${plan.price}</span>
-          <span style="font-size:10px;color:${p.textMuted};margin-left:4px;">/${plan.period}</span>
+        <div style="display:flex;align-items:center;gap:0.75rem;">
+          <button class="btn-ghost" style="padding:0.45rem 0.85rem;">${svgIcon('bag', 15)} Cart (2)</button>
         </div>
-        <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:16px;">
-          ${plan.features.map(feat => `
-          <div style="display:flex;align-items:center;gap:7px;">
-            <div style="width:13px;height:13px;border-radius:50%;background:${plan.highlight ? p.primary : p.border};flex-shrink:0;display:flex;align-items:center;justify-content:center;">
-              <div style="width:5px;height:5px;border-radius:50%;background:${plan.highlight ? p.background : p.textMuted};"></div>
-            </div>
-            <span style="font-size:10px;color:${p.textMuted};">${feat}</span>
-          </div>`).join('')}
-        </div>
-        <button style="width:100%;padding:9px;border-radius:${r};border:${plan.highlight ? 'none' : `1px solid ${p.border}`};background:${plan.highlight ? p.primary : 'transparent'};color:${plan.highlight ? p.background : p.text};font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;">${plan.highlight ? 'Get started' : 'Choose plan'}</button>
-      </div>`).join('')}
-    </div>
-  </div>`
-}
-
-// ─── BLOG ─────────────────────────────────────────────────────────────────────
-
-function blogHTML(state: PlaygroundState): string {
-  const p = resolvedPalette(state)
-  const f = resolvedFonts(state)
-  const r = resolvedRadius(state)
-  const posts = [
-    { title: 'The future of product design in the age of AI', tag: 'Design',      read: '5 min', featured: true  },
-    { title: 'Building scalable component libraries',          tag: 'Engineering', read: '4 min', featured: false },
-    { title: 'Typography systems for modern interfaces',        tag: 'Design',      read: '3 min', featured: false },
-    { title: 'The state of CSS in 2025',                       tag: 'Engineering', read: '6 min', featured: false },
-  ]
-  const tagColors: Record<string, string> = { Design: p.primary, Engineering: p.accent }
-
-  return `
-  <div style="background:${p.background};height:100vh;overflow:auto;font-family:${f.body};">
-    <header style="border-bottom:1px solid ${p.border};background:${p.surface};padding:12px 22px;display:flex;align-items:center;justify-content:space-between;">
-      <div>
-        <h1 style="font-family:${f.heading};font-size:17px;font-weight:800;letter-spacing:-0.02em;">The Journal</h1>
-        <p style="font-size:10px;color:${p.textMuted};margin-top:1px;">Ideas, design, and craft</p>
-      </div>
-      <div style="display:flex;gap:6px;">
-        ${['All', 'Design', 'Engineering', 'Product'].map((tag,i) => `
-        <span style="font-size:10px;padding:4px 10px;border-radius:99px;border:1px solid ${i===0?p.primary:p.border};color:${i===0?p.primary:p.textMuted};cursor:pointer;font-weight:${i===0?600:400};">${tag}</span>`).join('')}
       </div>
     </header>
 
-    <!-- Featured -->
-    <div style="padding:16px 22px 0;">
-      <div class="card" style="display:flex;gap:16px;padding:16px;margin-bottom:14px;cursor:pointer;">
-        <div style="flex:1;min-width:0;">
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;">
-            <span style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:${tagColors[posts[0].tag]};">${posts[0].tag}</span>
-            <span style="font-size:9px;color:${p.textMuted};">Featured</span>
-            <span style="font-size:9px;color:${p.textMuted};">· ${posts[0].read} read</span>
-          </div>
-          <h2 style="font-family:${f.heading};font-size:17px;font-weight:700;line-height:1.3;margin-bottom:8px;">${posts[0].title}</h2>
-          <p style="font-size:11px;color:${p.textMuted};line-height:1.55;margin-bottom:12px;">A deep dive into how AI tools and generative workflows are shifting the practice of product design and what it means for the next generation of designers.</p>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <div style="width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,${p.primary},${p.accent});"></div>
-            <span style="font-size:11px;font-weight:600;">Sarah Kim</span>
-            <span style="font-size:10px;color:${p.textMuted};">May 1, 2025</span>
-          </div>
+    <div class="uf-container uf-section">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem;">
+        <div>
+          <span class="uf-badge" style="margin-bottom:0.6rem;">Autumn Collection</span>
+          <h1 style="font-size:1.85rem;font-weight:800;">Engineered Essentials</h1>
         </div>
-        <div style="width:110px;height:90px;border-radius:${r};background:linear-gradient(135deg,${p.primary}33,${p.accent}33);flex-shrink:0;"></div>
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+          ${['All', 'Workspace', 'Lighting', 'Hardware']
+            .map(
+              (c, i) => `
+            <button class="${i === 0 ? 'btn-primary' : 'btn-ghost'}" style="padding:0.4rem 0.9rem;font-size:0.78rem;">${c}</button>`,
+            )
+            .join('')}
+        </div>
       </div>
 
-      <!-- Article list -->
-      ${posts.slice(1).map(post => `
-      <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid ${p.border};cursor:pointer;">
-        <div style="flex:1;min-width:0;">
-          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
-            <span style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:${tagColors[post.tag]||p.primary};">${post.tag}</span>
-            <span style="font-size:9px;color:${p.textMuted};">· ${post.read} read</span>
-          </div>
-          <h3 style="font-family:${f.heading};font-size:13px;font-weight:600;line-height:1.35;">${post.title}</h3>
-        </div>
-        <div style="width:52px;height:44px;border-radius:${r};background:linear-gradient(135deg,${p.primary}22,${p.accent}22);flex-shrink:0;"></div>
-      </div>`).join('')}
+      <div class="uf-grid-3">
+        ${products
+          .map(
+            (prod, idx) => `
+          <div class="uf-card" style="padding:1rem;display:flex;flex-direction:column;gap:0.9rem;">
+            <div style="height:10.5rem;border-radius:calc(var(--radius) * 0.75);background:linear-gradient(${120 + idx * 25}deg, color-mix(in srgb, var(--primary) 18%, var(--surface-solid)), color-mix(in srgb, var(--accent) 14%, var(--surface-solid)));border:1px solid var(--border);position:relative;display:flex;align-items:center;justify-content:center;">
+              <div style="width:4rem;height:4rem;border-radius:var(--radius);border:1px solid var(--border);background:color-mix(in srgb, var(--bg) 60%, transparent);backdrop-filter:blur(8px);"></div>
+              ${prod.tag ? `<span class="uf-badge" style="position:absolute;top:0.65rem;left:0.65rem;font-size:0.68rem;">${prod.tag}</span>` : ''}
+              <button aria-label="Favorite" style="position:absolute;top:0.65rem;right:0.65rem;width:2rem;height:2rem;border-radius:999px;border:1px solid var(--border);background:var(--surface-solid);color:var(--text-muted);display:flex;align-items:center;justify-content:center;cursor:pointer;">
+                ${svgIcon('heart', 13)}
+              </button>
+            </div>
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:0.5rem;">
+              <div>
+                <p style="font-size:0.72rem;color:var(--text-muted);margin-bottom:0.2rem;">${prod.category}</p>
+                <h3 style="font-size:0.95rem;font-weight:700;">${prod.name}</h3>
+              </div>
+              <span style="font-family:var(--font-mono);font-size:0.92rem;font-weight:700;color:var(--text);">${prod.price}</span>
+            </div>
+            <button class="btn-ghost" style="width:100%;">Add to bag</button>
+          </div>`,
+          )
+          .join('')}
+      </div>
     </div>
   </div>`
 }
 
-// ─── COMPONENT KIT ────────────────────────────────────────────────────────────
+// ─── 4. AUTH / ONBOARDING ────────────────────────────────────────────────────
 
-function componentsHTML(state: PlaygroundState): string {
-  const p = resolvedPalette(state)
-  const f = resolvedFonts(state)
-  const r = resolvedRadius(state)
+function authHTML(state: PlaygroundState, v: ReturnType<typeof resolvedViewTokens>): string {
+  void state
+  return `
+  <div class="uf-auth-layout">
+    <div class="uf-auth-aside" style="padding:3rem;border-right:1px solid var(--border);background:linear-gradient(155deg, color-mix(in srgb, var(--primary) 14%, var(--bg)), var(--bg));display:flex;flex-direction:column;justify-content:space-between;">
+      ${brandMark(v.brandName)}
+      <div style="max-width:38ch;">
+        <span class="uf-badge" style="margin-bottom:1rem;">Enterprise SSO Ready</span>
+        <h2 style="font-size:2rem;font-weight:800;margin-bottom:0.85rem;">Ship consistent interfaces from day one.</h2>
+        <p style="font-size:0.92rem;color:var(--text-muted);line-height:1.65;">
+          Every token, spacing multiple, and contrast check stays synchronized between your design specs and production repository.
+        </p>
+      </div>
+      <p style="font-size:0.78rem;color:var(--text-muted);">© 2026 ${esc(v.brandName)} Inc. · SOC2 Type II</p>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:center;padding:2rem;">
+      <div class="uf-card" style="width:100%;max-width:380px;">
+        <div style="margin-bottom:1.5rem;">
+          <h1 style="font-size:1.4rem;font-weight:700;margin-bottom:0.35rem;">Sign in to ${esc(v.brandName)}</h1>
+          <p style="font-size:0.84rem;color:var(--text-muted);">Enter your workspace credentials below.</p>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;margin-bottom:1.2rem;">
+          <button class="btn-ghost" style="width:100%;">GitHub</button>
+          <button class="btn-ghost" style="width:100%;">Google</button>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1.2rem;">
+          <div style="flex:1;height:1px;background:var(--border);"></div>
+          <span style="font-size:0.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;">or email</span>
+          <div style="flex:1;height:1px;background:var(--border);"></div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:0.9rem;margin-bottom:1.25rem;">
+          <div>
+            <label style="display:block;font-size:0.78rem;font-weight:600;margin-bottom:0.35rem;">Work email</label>
+            <input class="uf-input" value="alex@${esc(v.brandName.toLowerCase().replace(/[^a-z0-9]/g, '') || 'acme')}.dev" readonly />
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:0.35rem;">
+              <label style="font-size:0.78rem;font-weight:600;">Password</label>
+              <span style="font-size:0.75rem;color:var(--primary);cursor:pointer;">Reset password</span>
+            </div>
+            <input type="password" class="uf-input" value="••••••••••••" readonly />
+          </div>
+        </div>
+
+        <button class="btn-primary" style="width:100%;">Continue ${svgIcon('arrow', 14)}</button>
+      </div>
+    </div>
+  </div>`
+}
+
+// ─── 5. PROFILE / SETTINGS ───────────────────────────────────────────────────
+
+function profileHTML(state: PlaygroundState, v: ReturnType<typeof resolvedViewTokens>): string {
+  void state
+  return `
+  <div class="uf-shell">
+    <header class="uf-nav">
+      <div class="uf-container" style="height:3.6rem;display:flex;align-items:center;justify-content:space-between;">
+        ${brandMark(v.brandName)}
+        <div style="display:flex;gap:0.6rem;">
+          <button class="btn-ghost">Discard</button>
+          <button class="btn-primary">Save changes</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="uf-container uf-section" style="max-width:860px;display:flex;flex-direction:column;gap:var(--stack-gap);">
+      <div>
+        <h1 style="font-size:1.5rem;font-weight:700;">Workspace Settings</h1>
+        <p style="font-size:0.85rem;color:var(--text-muted);margin-top:0.25rem;">Manage identity, domain routing, and security controls.</p>
+      </div>
+
+      <div class="uf-card" style="display:flex;flex-direction:column;gap:1.2rem;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding-bottom:1.1rem;border-bottom:1px solid var(--border);">
+          <div style="display:flex;align-items:center;gap:0.9rem;">
+            <div style="width:3.25rem;height:3.25rem;border-radius:999px;background:color-mix(in srgb, var(--primary) 20%, var(--surface-solid));color:var(--primary);display:flex;align-items:center;justify-content:center;font-family:var(--font-heading);font-weight:700;font-size:1.1rem;">
+              ${esc(v.brandName.slice(0, 2).toUpperCase())}
+            </div>
+            <div>
+              <p style="font-weight:700;font-size:0.95rem;">${esc(v.brandName)} Design Team</p>
+              <p style="font-size:0.78rem;color:var(--text-muted);">team@${esc(v.brandName.toLowerCase().replace(/[^a-z0-9]/g, '') || 'acme')}.app · Scale Plan</p>
+            </div>
+          </div>
+          <button class="btn-ghost">Upload avatar</button>
+        </div>
+
+        <div class="uf-grid-2">
+          <div>
+            <label style="display:block;font-size:0.76rem;font-weight:600;color:var(--text-muted);margin-bottom:0.35rem;">Organization Name</label>
+            <input class="uf-input" value="${esc(v.brandName)}" readonly />
+          </div>
+          <div>
+            <label style="display:block;font-size:0.76rem;font-weight:600;color:var(--text-muted);margin-bottom:0.35rem;">Primary Domain</label>
+            <input class="uf-input" value="${esc(v.brandName.toLowerCase().replace(/[^a-z0-9]/g, '') || 'acme')}.app" readonly />
+          </div>
+        </div>
+      </div>
+
+      <div class="uf-card" style="border-color:rgba(239,68,68,0.35);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+          <div>
+            <h3 style="font-size:0.95rem;font-weight:700;color:#ef4444;margin-bottom:0.25rem;">Danger Zone</h3>
+            <p style="font-size:0.82rem;color:var(--text-muted);">Permanently remove this workspace and revoke all active tokens.</p>
+          </div>
+          <button class="btn-ghost" style="border-color:#ef4444;color:#ef4444;">Delete workspace</button>
+        </div>
+      </div>
+    </div>
+  </div>`
+}
+
+// ─── 6. PRICING ──────────────────────────────────────────────────────────────
+
+function pricingHTML(state: PlaygroundState, v: ReturnType<typeof resolvedViewTokens>): string {
+  void state
+  const plans = [
+    {
+      name: 'Starter',
+      price: '$0',
+      desc: 'For solo builders and rapid prototypes.',
+      features: ['Up to 3 projects', 'Core DESIGN.md export', 'WCAG AA contrast checks', 'Community presets'],
+      featured: false,
+    },
+    {
+      name: 'Pro',
+      price: '$29',
+      desc: 'For product teams shipping production apps.',
+      features: ['Unlimited projects', '24 Brand design systems', 'MCP agent integration', 'Custom CSS & JSON tokens', 'Priority support'],
+      featured: true,
+    },
+    {
+      name: 'Enterprise',
+      price: '$99',
+      desc: 'For multi-brand organizations at scale.',
+      features: ['Private token registry', 'SSO / SAML enforcement', 'Audit logs & SLA 99.9%', 'Dedicated design architect'],
+      featured: false,
+    },
+  ]
 
   return `
-  <div style="background:${p.background};height:100vh;overflow:auto;font-family:${f.body};padding:18px 20px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-      <h1 style="font-family:${f.heading};font-size:16px;font-weight:700;">Component Kit</h1>
-      <div class="badge">v2.4.0</div>
-    </div>
-
-    <!-- Buttons -->
-    <div class="card" style="margin-bottom:11px;">
-      <p style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:${p.textMuted};margin-bottom:10px;">Buttons</p>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-        <button class="btn-primary" style="font-size:12px;padding:8px 15px;">Primary</button>
-        <button class="btn-ghost" style="font-size:12px;padding:8px 15px;">Ghost</button>
-        <button style="padding:8px 15px;border-radius:${r};background:transparent;border:1px solid ${p.primary};color:${p.primary};font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">Outline</button>
-        <button style="padding:8px 15px;border-radius:${r};background:#ef444418;border:1px solid #ef444440;color:#ef4444;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">Destructive</button>
-        <button style="padding:8px 15px;border-radius:${r};background:${p.border};color:${p.textMuted};font-size:12px;cursor:not-allowed;font-family:inherit;opacity:0.5;" disabled>Disabled</button>
+  <div class="uf-shell">
+    <header class="uf-nav">
+      <div class="uf-container" style="height:3.6rem;display:flex;align-items:center;justify-content:space-between;">
+        ${brandMark(v.brandName)}
+        <button class="btn-primary">Start free trial</button>
       </div>
-    </div>
+    </header>
 
-    <!-- Badges + chips -->
-    <div class="card" style="margin-bottom:11px;">
-      <p style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:${p.textMuted};margin-bottom:10px;">Badges &amp; Status</p>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-        ${[
-          { label: 'Default',  color: p.primary  },
-          { label: 'Success',  color: '#22c55e'  },
-          { label: 'Warning',  color: '#f59e0b'  },
-          { label: 'Error',    color: '#ef4444'  },
-          { label: 'Info',     color: '#0ea5e9'  },
-        ].map(({ label, color }) =>
-          `<span style="padding:3px 10px;border-radius:99px;font-size:10px;font-weight:600;background:${color}1a;color:${color};border:1px solid ${color}33;">${label}</span>`
-        ).join('')}
-        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:10px;font-weight:600;background:#22c55e1a;color:#22c55e;border:1px solid #22c55e33;">
-          <span style="width:6px;height:6px;border-radius:50%;background:#22c55e;"></span>Online
-        </span>
-      </div>
-    </div>
-
-    <!-- Form elements -->
-    <div class="card" style="margin-bottom:11px;">
-      <p style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:${p.textMuted};margin-bottom:10px;">Form Elements</p>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;">
-        <input style="padding:8px 12px;border-radius:${r};border:1px solid ${p.border};background:${p.surface};color:${p.text};font-size:12px;font-family:inherit;" placeholder="Text input" readonly />
-        <input style="padding:8px 12px;border-radius:${r};border:2px solid ${p.primary};background:${p.surface};color:${p.text};font-size:12px;font-family:inherit;box-shadow:0 0 0 3px color-mix(in srgb,${p.primary} 15%,transparent);" value="Focused state" readonly />
-        <div style="display:flex;align-items:center;gap:8px;">
-          <div style="width:36px;height:20px;border-radius:999px;background:${p.primary};cursor:pointer;position:relative;flex-shrink:0;">
-            <div style="width:16px;height:16px;border-radius:50%;background:white;position:absolute;top:2px;right:2px;box-shadow:0 1px 3px rgba(0,0,0,0.2);"></div>
-          </div>
-          <span style="font-size:11px;">Enabled</span>
+    <section class="uf-section">
+      <div class="uf-container">
+        <div style="text-align:center;max-width:54ch;margin:0 auto 2.5rem;">
+          <span class="uf-badge" style="margin-bottom:0.9rem;">Predictable Pricing</span>
+          <h1 style="font-size:clamp(1.9rem,3.8vw,2.8rem);font-weight:800;margin-bottom:0.75rem;">Scale your design system</h1>
+          <p style="font-size:0.95rem;color:var(--text-muted);">Start free and upgrade as your team and component library grow.</p>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <div style="width:36px;height:20px;border-radius:999px;background:${p.border};cursor:pointer;position:relative;flex-shrink:0;">
-            <div style="width:16px;height:16px;border-radius:50%;background:white;position:absolute;top:2px;left:2px;box-shadow:0 1px 3px rgba(0,0,0,0.2);"></div>
-          </div>
-          <span style="font-size:11px;color:${p.textMuted};">Disabled</span>
+
+        <div class="uf-grid-3" style="align-items:stretch;">
+          ${plans
+            .map(
+              (plan) => `
+            <div class="uf-card" style="display:flex;flex-direction:column;justify-content:space-between;${plan.featured ? 'border:2px solid var(--primary);position:relative;' : ''}">
+              <div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.65rem;">
+                  <h3 style="font-size:1.05rem;font-weight:700;">${plan.name}</h3>
+                  ${plan.featured ? `<span class="uf-badge" style="font-size:0.68rem;">Most Popular</span>` : ''}
+                </div>
+                <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:1.25rem;">${plan.desc}</p>
+                <div style="display:flex;align-items:baseline;gap:0.35rem;margin-bottom:1.4rem;">
+                  <span style="font-family:var(--font-heading);font-size:2.35rem;font-weight:800;">${plan.price}</span>
+                  <span style="font-size:0.8rem;color:var(--text-muted);">/ month</span>
+                </div>
+                <ul style="list-style:none;display:flex;flex-direction:column;gap:0.65rem;margin-bottom:1.6rem;">
+                  ${plan.features
+                    .map(
+                      (feat) => `
+                    <li style="display:flex;align-items:center;gap:0.55rem;font-size:0.83rem;color:var(--text);">
+                      <span style="color:var(--primary);display:flex;">${svgIcon('check', 15)}</span>
+                      <span>${feat}</span>
+                    </li>`,
+                    )
+                    .join('')}
+                </ul>
+              </div>
+              <button class="${plan.featured ? 'btn-primary' : 'btn-ghost'}" style="width:100%;">
+                ${plan.featured ? 'Upgrade to Pro' : 'Choose ' + plan.name}
+              </button>
+            </div>`,
+            )
+            .join('')}
         </div>
       </div>
-    </div>
+    </section>
+  </div>`
+}
 
-    <!-- Alert -->
-    <div class="card">
-      <p style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:${p.textMuted};margin-bottom:10px;">Alert</p>
-      <div style="padding:10px 12px;border-radius:${r};background:${p.primary}18;border:1px solid ${p.primary}33;display:flex;align-items:flex-start;gap:8px;">
-        <div style="width:16px;height:16px;border-radius:50%;background:${p.primary};margin-top:1px;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
-          <span style="font-size:9px;font-weight:900;color:${p.background};">i</span>
+// ─── 7. BLOG / EDITORIAL ─────────────────────────────────────────────────────
+
+function blogHTML(state: PlaygroundState, v: ReturnType<typeof resolvedViewTokens>): string {
+  void state
+  const posts = [
+    {
+      tag: 'Design Systems',
+      read: '6 min read',
+      title: 'Why perceptual OKLch tokens outperform legacy RGB palettes',
+      excerpt: 'Uniform lightness lets you rotate brand hues and generate accessible dark surfaces without manual eye-balling.',
+      date: 'Nov 2026',
+    },
+    {
+      tag: 'AI Workflows',
+      read: '4 min read',
+      title: 'Structuring DESIGN.md specs so coding agents stop hallucinating UI',
+      excerpt: 'Explicit spacing scales, component state matrices, and anti-slop constraints keep generated interfaces cohesive.',
+      date: 'Oct 2026',
+    },
+    {
+      tag: 'Engineering',
+      read: '5 min read',
+      title: 'Zero-runtime theme switching with CSS custom properties',
+      excerpt: 'How modern teams ship multi-brand interfaces across web and native targets from a single token source.',
+      date: 'Oct 2026',
+    },
+  ]
+
+  return `
+  <div class="uf-shell">
+    <header class="uf-nav">
+      <div class="uf-container" style="height:3.6rem;display:flex;align-items:center;justify-content:space-between;">
+        ${brandMark(v.brandName + ' Editorial')}
+        <button class="btn-ghost">Subscribe</button>
+      </div>
+    </header>
+
+    <div class="uf-container uf-section" style="max-width:880px;display:flex;flex-direction:column;gap:var(--stack-gap);">
+      <div class="uf-card" style="padding:calc(1.75rem * var(--density));">
+        <div style="display:flex;align-items:center;gap:0.65rem;margin-bottom:0.85rem;">
+          <span class="uf-badge">${posts[0].tag}</span>
+          <span style="font-size:0.78rem;color:var(--text-muted);">${posts[0].read} · Featured</span>
         </div>
+        <h1 style="font-size:clamp(1.5rem,3vw,2.2rem);font-weight:800;margin-bottom:0.75rem;">${posts[0].title}</h1>
+        <p style="font-size:0.95rem;color:var(--text-muted);line-height:1.65;margin-bottom:1.25rem;">${posts[0].excerpt}</p>
+        <button class="btn-primary">Read article ${svgIcon('arrow', 14)}</button>
+      </div>
+
+      <div class="uf-grid-2">
+        ${posts
+          .slice(1)
+          .map(
+            (post) => `
+          <article class="uf-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:1rem;">
+            <div>
+              <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.75rem;color:var(--text-muted);margin-bottom:0.6rem;">
+                <span style="color:var(--primary);font-weight:600;">${post.tag}</span>
+                <span>·</span>
+                <span>${post.read}</span>
+              </div>
+              <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:0.5rem;line-height:1.3;">${post.title}</h2>
+              <p style="font-size:0.84rem;color:var(--text-muted);line-height:1.6;">${post.excerpt}</p>
+            </div>
+            <span style="font-family:var(--font-mono);font-size:0.74rem;color:var(--text-muted);">${post.date}</span>
+          </article>`,
+          )
+          .join('')}
+      </div>
+    </div>
+  </div>`
+}
+
+// ─── 8. COMPONENT KIT ────────────────────────────────────────────────────────
+
+function componentsHTML(state: PlaygroundState, v: ReturnType<typeof resolvedViewTokens>): string {
+  void state
+  return `
+  <div class="uf-shell">
+    <div class="uf-container uf-section" style="max-width:960px;display:flex;flex-direction:column;gap:var(--stack-gap);">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
         <div>
-          <p style="font-size:12px;font-weight:600;margin-bottom:2px;">Heads up!</p>
-          <p style="font-size:11px;color:${p.textMuted};line-height:1.4;">You can add components to your app using the CLI. Run <code style="font-size:10px;background:${p.border};padding:1px 4px;border-radius:3px;">pnpm dlx shadcn@latest add</code></p>
+          <h1 style="font-size:1.45rem;font-weight:800;">${esc(v.brandName)} · Primitives</h1>
+          <p style="font-size:0.84rem;color:var(--text-muted);margin-top:0.2rem;">Interactive states, form controls, badges, and callouts.</p>
+        </div>
+        <span class="uf-badge">WCAG 2.1 AA</span>
+      </div>
+
+      <div class="uf-grid-2">
+        <div class="uf-card">
+          <p style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:0.9rem;">Buttons</p>
+          <div style="display:flex;flex-wrap:wrap;gap:0.65rem;align-items:center;">
+            <button class="btn-primary">Primary CTA ${svgIcon('arrow', 14)}</button>
+            <button class="btn-ghost">Secondary</button>
+            <button class="btn-ghost" style="border-color:var(--primary);color:var(--primary);">Outline</button>
+            <button class="btn-ghost" style="opacity:0.45;cursor:not-allowed;" disabled>Disabled</button>
+          </div>
+        </div>
+
+        <div class="uf-card">
+          <p style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:0.9rem;">Status Badges</p>
+          <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+            <span class="uf-badge">Brand Active</span>
+            <span style="padding:0.25rem 0.7rem;border-radius:999px;font-size:0.75rem;font-weight:600;background:rgba(34,197,94,0.14);color:#22c55e;border:1px solid rgba(34,197,94,0.3);">Deployed</span>
+            <span style="padding:0.25rem 0.7rem;border-radius:999px;font-size:0.75rem;font-weight:600;background:rgba(245,158,11,0.14);color:#f59e0b;border:1px solid rgba(245,158,11,0.3);">Building</span>
+            <span style="padding:0.25rem 0.7rem;border-radius:999px;font-size:0.75rem;font-weight:600;background:rgba(239,68,68,0.14);color:#ef4444;border:1px solid rgba(239,68,68,0.3);">Revoked</span>
+          </div>
+        </div>
+
+        <div class="uf-card">
+          <p style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:0.9rem;">Inputs &amp; Focus Ring</p>
+          <div style="display:flex;flex-direction:column;gap:0.75rem;">
+            <input class="uf-input" placeholder="Standard input…" readonly />
+            <input class="uf-input" style="border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);" value="Focused token state" readonly />
+          </div>
+        </div>
+
+        <div class="uf-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:0.9rem;">
+          <p style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);">Callout Surface</p>
+          <div style="padding:0.95rem;border-radius:calc(var(--radius) * 0.8);border:1px solid color-mix(in srgb, var(--primary) 30%, transparent);background:color-mix(in srgb, var(--primary) 10%, transparent);display:flex;gap:0.75rem;align-items:flex-start;">
+            <span style="color:var(--primary);margin-top:0.1rem;">${svgIcon('shield', 17)}</span>
+            <div>
+              <p style="font-size:0.85rem;font-weight:600;margin-bottom:0.2rem;">Deterministic Spec Ready</p>
+              <p style="font-size:0.78rem;color:var(--text-muted);line-height:1.5;">Export DESIGN.md or CSS variables directly into your agent workspace.</p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -950,28 +1128,35 @@ function componentsHTML(state: PlaygroundState): string {
 
 // ─── Router ───────────────────────────────────────────────────────────────────
 
-const TEMPLATES: Record<string, (state: PlaygroundState) => string> = {
-  landing:    landingHTML,
-  dashboard:  dashboardHTML,
-  ecommerce:  ecommerceHTML,
-  auth:       authHTML,
-  profile:    profileHTML,
-  pricing:    pricingHTML,
-  blog:       blogHTML,
+const TEMPLATES: Record<
+  string,
+  (state: PlaygroundState, v: ReturnType<typeof resolvedViewTokens>) => string
+> = {
+  landing: landingHTML,
+  dashboard: dashboardHTML,
+  ecommerce: ecommerceHTML,
+  auth: authHTML,
+  profile: profileHTML,
+  pricing: pricingHTML,
+  blog: blogHTML,
   components: componentsHTML,
 }
 
-export function buildPreviewHTML(state: PlaygroundState): string {
+export function buildPreviewHTML(state: PlaygroundState, wallpaperBg?: string): string {
+  const v = resolvedViewTokens(state)
   const template = TEMPLATES[state.uiType.id] || landingHTML
-  const body = template(state)
+  const body = template(state, v)
+  const ambient = v.isGlass
+    ? `<div class="uf-ambient" aria-hidden="true"><div class="uf-orb-1"></div><div class="uf-orb-2"></div></div>`
+    : ''
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<style>${baseCSS(state)}</style>
+<style>${baseCSS(state, v, wallpaperBg)}</style>
 </head>
-<body>${body}</body>
+<body>${ambient}${body}</body>
 </html>`
 }

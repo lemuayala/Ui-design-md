@@ -1,122 +1,188 @@
 'use client'
 
-import { Zap, Globe, FileCode2, Palette, Github, X } from 'lucide-react'
-import { usePlayground, type CenterView } from '@/lib/playground-context'
-import { getBrandSystemById } from '@/lib/brand-systems'
+import { useState } from 'react'
+import { Share2, Sun, Moon, Keyboard, Github, Check } from 'lucide-react'
+import { usePlayground } from '@/lib/playground-context'
+import { useAppTheme } from '@/app/providers'
+import { UI_TYPES } from '@/lib/ui-types'
+import { PresetsBrandsMenu } from './PresetsBrandsMenu'
 import { cn } from '@/lib/utils'
 
-const VIEW_TABS: {
-  id: CenterView
-  label: string
-  hint: string
-  icon: React.ComponentType<{ className?: string }>
-}[] = [
-  { id: 'browser', label: 'Browser', hint: 'Live preview en marco activo', icon: Globe },
-  { id: 'markdown', label: 'DESIGN.md', hint: 'Prompt premium para tu agente', icon: FileCode2 },
-  { id: 'tokens', label: 'Tokens', hint: 'CSS vars + paleta + WCAG', icon: Palette },
-]
+const SHORT_SCREEN_LABELS: Record<string, string> = {
+  landing: 'Landing',
+  dashboard: 'Dashboard',
+  ecommerce: 'E-commerce',
+  auth: 'Auth',
+  profile: 'Profile',
+  pricing: 'Pricing',
+  blog: 'Blog',
+  components: 'Components',
+}
+
+function BrandLogoMark() {
+  return (
+    <div
+      aria-hidden
+      className="relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-[9px] border border-border bg-foreground/[0.04] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.18)]"
+    >
+      <span
+        className="absolute -bottom-1 -right-1 h-4 w-4 rounded-full opacity-90 blur-[2px]"
+        style={{ background: 'linear-gradient(135deg, #0a84ff, #38f9d7)' }}
+      />
+      <span className="relative h-3.5 w-3.5 rounded-[4px] border border-foreground/25 bg-background/65 backdrop-blur-md" />
+    </div>
+  )
+}
 
 export function TopHeader() {
-  const { view, setView, state, setDesignSystem } = usePlayground()
-  const activeBrand = getBrandSystemById(state.brand.designSystem)
+  const {
+    state,
+    setUIType,
+    shareUrl,
+    presetsOpen,
+    setPresetsOpen,
+    setShortcutsOpen,
+  } = usePlayground()
+  const { theme, toggleTheme } = useAppTheme()
+  const [shared, setShared] = useState(false)
+
+  async function handleShare() {
+    if (!shareUrl) return
+    try {
+      await navigator.clipboard.writeText(shareUrl)
+      setShared(true)
+      window.setTimeout(() => setShared(false), 1800)
+    } catch {
+      /* ignore */
+    }
+  }
 
   return (
-    <header className="hidden lg:flex items-center justify-between gap-4 px-5 py-2.5 border-b border-panel-border glass-header shrink-0 relative z-10">
-      <div className="flex items-center gap-3 shrink-0">
-        <div className="w-8 h-8 rounded-xl bg-primary flex items-center justify-center shadow-sm glow-primary">
-          <Zap className="w-4 h-4 text-primary-foreground fill-primary-foreground" />
-        </div>
-        <div>
-          <p className="text-sm font-bold text-foreground tracking-tight leading-none">UIForge</p>
-          <p className="text-[10px] text-muted-foreground mt-1 leading-none">
-            Premium DESIGN.md generator · live preview
+    <header className="sticky top-0 z-30 flex shrink-0 items-center justify-between gap-2 border-b border-border bg-background/90 px-3 py-2 backdrop-blur-none lg:bg-background/60 lg:backdrop-blur-xl sm:gap-3 sm:px-4 sm:py-3 md:px-6">
+      {/* Brand lockup */}
+      <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-none sm:gap-2.5">
+        <BrandLogoMark />
+        <div className="min-w-0 leading-tight hidden sm:block">
+          <p className="truncate text-sm font-semibold tracking-tight text-foreground">UIForge</p>
+          <p className="hidden truncate text-[10px] font-medium text-muted-foreground sm:block">
+            Design systems for AI agents
           </p>
         </div>
       </div>
 
+      {/* Screen pills — exact glass-ui Header pattern */}
       <nav
-        role="tablist"
-        aria-label="Vista activa del centro"
-        className="flex items-center gap-1 rounded-xl border border-white/5 bg-white/[0.04] p-1 backdrop-blur"
+        aria-label="Screen archetypes"
+        className="hidden max-w-[54vw] items-center gap-0.5 overflow-x-auto rounded-full border border-border bg-foreground/[0.03] p-1 [scrollbar-width:none] lg:flex xl:max-w-none [&::-webkit-scrollbar]:hidden"
       >
-        {VIEW_TABS.map((t) => {
-          const Icon = t.icon
-          const active = view === t.id
+        {UI_TYPES.map((u, idx) => {
+          const active = u.id === state.uiType.id
           return (
             <button
-              key={t.id}
-              role="tab"
+              key={u.id}
               type="button"
-              aria-selected={active}
-              aria-controls={`view-${t.id}`}
-              title={t.hint}
-              onClick={() => setView(t.id)}
+              onClick={() => setUIType(u.id)}
+              title={`${u.name} (${idx + 1})`}
               className={cn(
-                'group flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-semibold transition-all focus-ring',
+                'relative whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium transition-all duration-200 xl:px-3.5 focus-ring',
                 active
-                  ? 'bg-foreground/[0.08] text-foreground shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-white/[0.04]',
+                  ? 'bg-foreground/10 text-foreground shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)]'
+                  : 'text-muted-foreground hover:text-foreground',
               )}
             >
-              <Icon
-                className={cn(
-                  'w-3.5 h-3.5 transition-colors',
-                  active ? 'text-primary' : 'group-hover:text-foreground',
-                )}
-              />
-              {t.label}
+              {SHORT_SCREEN_LABELS[u.id] ?? u.name}
             </button>
           )
         })}
       </nav>
 
-      <div className="flex items-center gap-2.5 shrink-0">
-        {activeBrand && (
-          <div className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-primary/30 bg-primary/10">
-            <span
-              className="w-2 h-2 rounded-full ring-1 ring-white/20"
-              style={{ background: activeBrand.palette.primary }}
-              aria-hidden
-            />
-            <span className="text-[11px] font-semibold text-foreground">{activeBrand.name}</span>
-            <button
-              type="button"
-              onClick={() => setDesignSystem(null)}
-              className="text-muted-foreground hover:text-foreground ml-0.5"
-              aria-label="Quitar marca activa"
-              title="Quitar sistema de marca"
-            >
-              <X className="w-3 h-3" />
-            </button>
-          </div>
-        )}
+      {/* Actions — exact glass-ui pill toolbar */}
+      <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+        <PresetsBrandsMenu open={presetsOpen} onOpenChange={setPresetsOpen} />
 
-        <div
-          className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/5 bg-white/[0.03] backdrop-blur-sm"
-          aria-label="Preset y tipo de UI activo"
+        <button
+          type="button"
+          onClick={handleShare}
+          aria-label="Share configuration link"
+          title="Copy share link (S)"
+          className={cn(
+            'hidden h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors md:flex focus-ring',
+            shared
+              ? 'border-emerald-500/35 bg-emerald-500/12 text-emerald-500 dark:text-emerald-300'
+              : 'border-border bg-foreground/[0.03] text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground',
+          )}
         >
-          <span
-            className="w-2 h-2 rounded-full ring-1 ring-white/15"
-            style={{ background: activeBrand ? activeBrand.palette.primary : state.preset.accentColor }}
-            aria-hidden
-          />
-          <span className="text-[11px] font-semibold text-foreground tabular-nums">
-            {state.preset.name}
-          </span>
-          <span className="text-[10px] text-muted-foreground/50">·</span>
-          <span className="text-[11px] text-muted-foreground">{state.uiType.name}</span>
-        </div>
+          {shared ? <Check className="h-3.5 w-3.5" /> : <Share2 className="h-3.5 w-3.5" />}
+          <span className="hidden xl:inline">{shared ? 'Copied' : 'Share'}</span>
+        </button>
+
+        <div className="hidden h-5 w-px bg-border lg:block" aria-hidden />
+
+        <button
+          type="button"
+          onClick={() => setShortcutsOpen(true)}
+          aria-label="Keyboard shortcuts"
+          title="Keyboard shortcuts (?)"
+          className="hidden md:flex h-8 min-w-8 items-center justify-center rounded-full border border-border bg-foreground/[0.03] px-2 text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground focus-ring"
+        >
+          <Keyboard className="h-3.5 w-3.5" />
+        </button>
+
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+          title="Toggle shell theme (T)"
+          className="flex h-8 min-w-8 items-center justify-center rounded-full border border-border bg-foreground/[0.03] px-2 text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground focus-ring"
+        >
+          {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+        </button>
 
         <a
           href="https://github.com/lemuayala/Ui-design-md"
           target="_blank"
           rel="noreferrer"
-          className="p-2 rounded-lg border border-white/5 bg-white/[0.03] text-muted-foreground hover:text-foreground hover:bg-white/[0.06] transition-colors"
           aria-label="GitHub"
+          title="GitHub Repository"
+          className="flex h-8 min-w-8 items-center justify-center rounded-full border border-border bg-foreground/[0.03] px-2 text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground focus-ring"
         >
-          <Github className="w-4 h-4" />
+          <Github className="h-3.5 w-3.5" />
         </a>
       </div>
     </header>
+  )
+}
+
+export function ScreenSwitcherMobile() {
+  const { state, setUIType } = usePlayground()
+  return (
+    <nav
+      role="tablist"
+      aria-label="Screen archetypes"
+      className="flex shrink-0 flex-col gap-1 rounded-xl border border-border bg-foreground/[0.03] p-1 shadow-[inset_0_1px_0_0_var(--gg-glass-inset-light)] lg:hidden"
+    >
+      <div className="grid grid-cols-4 gap-1">
+        {UI_TYPES.map((u) => {
+          const active = u.id === state.uiType.id
+          return (
+            <button
+              key={u.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setUIType(u.id)}
+              className={cn(
+                'truncate rounded-[10px] px-1.5 py-2 text-[11px] font-medium transition-all duration-200',
+                active
+                  ? 'bg-foreground/10 text-foreground shadow-[inset_0_1px_0_0_var(--gg-glass-inset-light)]'
+                  : 'text-muted-foreground hover:text-foreground',
+              )}
+            >
+              {SHORT_SCREEN_LABELS[u.id] ?? u.name}
+            </button>
+          )
+        })}
+      </div>
+    </nav>
   )
 }

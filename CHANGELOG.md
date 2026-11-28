@@ -1,0 +1,32 @@
+# Changelog
+
+All notable changes to **UIForge (`Ui-design-md`)** are documented in this file.
+
+## [0.3.0] - 2026-11-27
+
+### Added
+
+- **Glass UI Playground Alignment**: Unified 3-column floating `gg-glass` layout (`Properties` · `Preview Stage` · `DESIGN.md / Tokens / HTML`), `Geist` + `Geist Mono` typography, and shell Light/Dark theme toggle (`T`).
+- **Header Screen Switcher & Presets Menu**: Top pill bar for switching across all 8 page archetypes (`1`–`8` shortcuts, plus mobile bottom switcher) and `Presets & Brands` popover (`P` / `⌘K`).
+- **Interactive Stage Wallpapers**: Added `Aurora`, `Sunset`, `Ocean`, `Ember`, `Mono`, and custom image upload behind `iPhone`, `iPad`, `Desktop`, and `Full` frames, refracting live through `Glassmorphism` surfaces.
+- **URL State & Keyboard Shortcuts**: Live URL query synchronization (`Share` button / `S` shortcut) and `ShortcutsDialog` (`?`).
+- **Line-Numbered Spec Viewer**: Syntax-highlighted `DESIGN.md`, `:root` CSS tokens with WCAG AA pills, and standalone HTML source tabs.
+- **Documentation**: Comprehensive `AGENTS.md` guidelines and `docs/DESIGN-PROMPT-SPEC.md`.
+
+### Fixed
+
+- Fixed range slider track fill (`--slider-pct`) and connected `Font Scale`, `Section Spacing`, and `Surface Opacity` across all 8 responsive preview templates.
+- Fixed Flexbox scaling box in `BrowserView` so Desktop (`1280×800`), iPad, and iPhone frames never squish or clip.
+- Replaced emoji placeholders in preview templates with crisp inline SVG icons.
+
+## [0.2.0] - 2026-11-27
+
+### Added
+
+- 24 interactive canonical brand design systems (`lib/brand-systems.ts`) wired into token resolution and live HTML previews.
+- Computed real `oklch()` values across all 137 `design-systems/*.md` reference cards.
+- Multi-format exports (`.md`, `.css`, `.html`, `.png`, printable PDF).
+
+### Changed
+
+- Upgraded Next.js `16.2.4` → `16.4.6` and Tailwind CSS `4.2.0` → `4.3.5`, removed ~60 unused boilerplate files, added baseline security headers, and enabled strict TypeScript builds.
