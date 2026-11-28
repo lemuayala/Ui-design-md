@@ -9,6 +9,7 @@ import { SpecPanel } from '@/components/playground/SpecPanel'
 import { ShortcutsDialog } from '@/components/playground/ShortcutsDialog'
 import { usePlayground, type CenterView } from '@/lib/playground-context'
 import { useAppTheme } from '@/app/providers'
+import { useI18n, useT } from '@/lib/i18n/provider'
 import { UI_TYPES } from '@/lib/ui-types'
 import { cn } from '@/lib/utils'
 
@@ -53,6 +54,8 @@ export function PlaygroundLayout({ initialView }: { initialView?: CenterView } =
     setShortcutsOpen,
   } = usePlayground()
   const { toggleTheme } = useAppTheme()
+  const { toggleLocale } = useI18n()
+  const t = useT()
 
   const [mobilePanel, setMobilePanel] = useState<MobilePanel>(
     initialView === 'markdown' ? 'code' : 'preview',
@@ -99,6 +102,11 @@ export function PlaygroundLayout({ initialView }: { initialView?: CenterView } =
           e.preventDefault()
           toggleTheme()
           break
+        case 'l':
+        case 'L':
+          e.preventDefault()
+          toggleLocale()
+          break
         case 'd':
         case 'D': {
           e.preventDefault()
@@ -126,6 +134,7 @@ export function PlaygroundLayout({ initialView }: { initialView?: CenterView } =
     setShortcutsOpen,
     setUIType,
     toggleTheme,
+    toggleLocale,
     state.brand.darkMode,
     setBrand,
     shareUrl,
@@ -142,9 +151,9 @@ export function PlaygroundLayout({ initialView }: { initialView?: CenterView } =
           <div className={cn('order-1 grid shrink-0 grid-cols-3 gap-1 lg:hidden', SEGMENT_SHELL)} role="tablist">
             {(
               [
-                { id: 'preview' as const, label: 'Preview', Icon: Eye },
-                { id: 'controls' as const, label: 'Properties', Icon: Sliders },
-                { id: 'code' as const, label: 'DESIGN.md', Icon: Code2 },
+                { id: 'preview' as const, label: t('panel.preview'), Icon: Eye },
+                { id: 'controls' as const, label: t('panel.properties'), Icon: Sliders },
+                { id: 'code' as const, label: t('panel.code'), Icon: Code2 },
               ] as const
             ).map(({ id, label, Icon }) => {
               const active = mobilePanel === id
@@ -168,8 +177,8 @@ export function PlaygroundLayout({ initialView }: { initialView?: CenterView } =
           <div className={cn('hidden lg:col-start-1 lg:row-start-1 lg:grid lg:grid-cols-2 lg:gap-1 xl:hidden', SEGMENT_SHELL)} role="tablist">
             {(
               [
-                { id: 'controls' as const, label: 'Properties', Icon: Sliders },
-                { id: 'code' as const, label: 'DESIGN.md', Icon: Code2 },
+                { id: 'controls' as const, label: t('panel.properties'), Icon: Sliders },
+                { id: 'code' as const, label: t('panel.code'), Icon: Code2 },
               ] as const
             ).map(({ id, label, Icon }) => {
               const active = sidePanel === id
@@ -192,7 +201,7 @@ export function PlaygroundLayout({ initialView }: { initialView?: CenterView } =
           {/* Center Preview Stage */}
           <section
             id="playground-preview"
-            aria-label="Live preview stage"
+            aria-label={t('panel.preview')}
             className={cn(
               'gg-glass gg-glass-inset order-2 rounded-2xl max-lg:min-h-[min(52dvh,100%)] max-lg:flex-1 lg:col-start-2 lg:row-span-2 lg:row-start-1 xl:row-span-1',
               panelVisibilityClass('preview', mobilePanel, sidePanel),
@@ -203,7 +212,7 @@ export function PlaygroundLayout({ initialView }: { initialView?: CenterView } =
 
           {/* Left Column: Properties */}
           <section
-            aria-label="System properties"
+            aria-label={t('panel.properties')}
             className={cn(
               'gg-glass gg-glass-inset order-2 rounded-2xl lg:col-start-1 lg:row-start-2 xl:row-start-1',
               panelVisibilityClass('controls', mobilePanel, sidePanel),
@@ -214,7 +223,7 @@ export function PlaygroundLayout({ initialView }: { initialView?: CenterView } =
 
           {/* Right Column: DESIGN.md / Tokens / HTML */}
           <section
-            aria-label="Generated specification and code"
+            aria-label={t('panel.code')}
             className={cn(
               'gg-glass gg-glass-inset order-2 rounded-2xl lg:col-start-1 lg:row-start-2 xl:col-start-3 xl:row-start-1',
               panelVisibilityClass('code', mobilePanel, sidePanel),
@@ -234,10 +243,9 @@ export function PlaygroundLayout({ initialView }: { initialView?: CenterView } =
       <footer className="hidden shrink-0 border-t border-border px-4 py-2.5 sm:px-6 lg:block">
         <div className="mx-auto flex max-w-[1640px] items-center justify-between gap-2">
           <p className="text-[11px] text-muted-foreground">
-            Tune presets &amp; brand systems live, then drop{' '}
-            <code className="font-mono text-foreground/85">DESIGN.md</code> into your AI coding agent.
+            {t('footer.playground')}
             {' · '}
-            Built by{' '}
+            {t('footer.madeBy')}{' '}
             <a
               href="https://github.com/lemuayala"
               target="_blank"
@@ -247,7 +255,7 @@ export function PlaygroundLayout({ initialView }: { initialView?: CenterView } =
               lemuayala
             </a>
           </p>
-          <p className="font-mono text-[11px] text-muted-foreground">@ui-forge · v0.3.0</p>
+          <p className="font-mono text-[11px] text-muted-foreground">@ui-forge · v0.4.0</p>
         </div>
       </footer>
 

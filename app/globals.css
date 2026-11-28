@@ -248,3 +248,35 @@ input.gg-range[type='range']::-moz-range-thumb {
   border: 1px solid rgba(0, 0, 0, 0.18);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
 }
+
+/* ───── Landing & Siri-glow CTA (aligned with glass-ui) ───── */
+.gg-text-accent {
+  background: linear-gradient(135deg, #0a84ff 0%, #38bdf8 48%, #38f9d7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes gg-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.gg-hero-in {
+  animation: gg-fade-up 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gg-hero-in,
+  .gg-orb {
+    animation: none !important;
+  }
+}
+

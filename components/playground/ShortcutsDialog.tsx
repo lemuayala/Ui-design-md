@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import { Keyboard, X } from 'lucide-react'
+import { useT } from '@/lib/i18n/provider'
 import { cn } from '@/lib/utils'
 
 function Kbd({ children }: { children: React.ReactNode }) {
@@ -20,6 +21,8 @@ function Kbd({ children }: { children: React.ReactNode }) {
 }
 
 export function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const t = useT()
+
   useEffect(() => {
     if (!open) return
     function onKey(e: KeyboardEvent) {
@@ -33,7 +36,7 @@ export function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () 
 
   const rows: { label: string; keys: React.ReactNode }[] = [
     {
-      label: 'Switch screen archetype',
+      label: t('shortcuts.screens'),
       keys: (
         <div className="flex items-center gap-1">
           {['1', '2', '3', '4', '5', '6', '7', '8'].map((n) => (
@@ -43,20 +46,21 @@ export function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () 
       ),
     },
     {
-      label: 'Presets & Brand systems',
+      label: t('shortcuts.presets'),
       keys: (
         <div className="flex items-center gap-1">
           <Kbd>P</Kbd>
-          <span className="text-xs text-muted-foreground">or</span>
+          <span className="text-xs text-muted-foreground">/</span>
           <Kbd>⌘</Kbd>
           <Kbd>K</Kbd>
         </div>
       ),
     },
-    { label: 'Cycle design theme (Light / Dark / System)', keys: <Kbd>D</Kbd> },
-    { label: 'Toggle playground shell theme', keys: <Kbd>T</Kbd> },
-    { label: 'Copy shareable URL', keys: <Kbd>S</Kbd> },
-    { label: 'Close dialog / menu', keys: <Kbd>Esc</Kbd> },
+    { label: t('shortcuts.designTheme'), keys: <Kbd>D</Kbd> },
+    { label: t('shortcuts.appTheme'), keys: <Kbd>T</Kbd> },
+    { label: t('shortcuts.locale'), keys: <Kbd>L</Kbd> },
+    { label: t('shortcuts.share'), keys: <Kbd>S</Kbd> },
+    { label: t('shortcuts.close'), keys: <Kbd>Esc</Kbd> },
   ]
 
   return (
@@ -64,7 +68,7 @@ export function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () 
       className="fixed inset-0 z-[100] flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Keyboard shortcuts"
+      aria-label={t('shortcuts.title')}
     >
       <div
         className="absolute inset-0 bg-background/60 backdrop-blur-md"
@@ -75,7 +79,7 @@ export function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () 
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={t('shortcuts.close')}
           className="absolute right-4 top-4 flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground"
         >
           <X className="h-4 w-4" />
@@ -83,7 +87,7 @@ export function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () 
         <div className="mb-5 flex items-center gap-2">
           <Keyboard className="h-4 w-4 text-muted-foreground" />
           <h2 className="text-sm font-semibold tracking-tight text-foreground">
-            Keyboard Shortcuts
+            {t('shortcuts.title')}
           </h2>
         </div>
         <ul className="space-y-3">

@@ -15,6 +15,7 @@ import {
   type SpacingDensity,
 } from '@/lib/parameters'
 import { Segmented } from '@/components/playground/Segmented'
+import { useT } from '@/lib/i18n/provider'
 import { downloadText } from '@/lib/preview-export'
 import { cn } from '@/lib/utils'
 import { Copy, Check, Download, RotateCcw, Sliders, X, Plus } from 'lucide-react'
@@ -171,6 +172,7 @@ export function RightPanel() {
     setLive,
     resetAll,
   } = usePlayground()
+  const t = useT()
   const [copied, setCopied] = useState(false)
   const [kwDraft, setKwDraft] = useState('')
 
@@ -213,7 +215,7 @@ export function RightPanel() {
         <div className="flex items-center gap-2">
           <Sliders className="h-3.5 w-3.5 text-muted-foreground" />
           <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Properties
+            {t('panel.properties')}
           </h2>
         </div>
         <button
@@ -222,7 +224,7 @@ export function RightPanel() {
           className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground focus-ring"
         >
           <RotateCcw className="h-3 w-3" />
-          Reset
+          {t('actions.reset')}
         </button>
       </div>
 
@@ -232,14 +234,14 @@ export function RightPanel() {
         <section className="space-y-3">
           <div className="flex items-baseline justify-between">
             <h3 className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-              Live Tuning
+              {t('panel.liveTuning')}
             </h3>
-            <span className="text-[10px] text-muted-foreground/65">Double-click to reset</span>
+            <span className="text-[10px] text-muted-foreground/65">{t('panel.doubleClickReset')}</span>
           </div>
 
           <div className="space-y-3.5 rounded-2xl border border-border bg-foreground/[0.02] p-3.5">
             <RangeSlider
-              label="Hue Shift"
+              label={t('panel.hueShift')}
               value={state.live.hueShift}
               defaultValue={DEFAULT_LIVE.hueShift}
               min={0}
@@ -249,7 +251,7 @@ export function RightPanel() {
               onChange={(v) => setLive('hueShift', v)}
             />
             <RangeSlider
-              label="Section Spacing"
+              label={t('panel.sectionSpacing')}
               value={state.live.sectionSpacing}
               defaultValue={DEFAULT_LIVE.sectionSpacing}
               min={16}
@@ -259,7 +261,7 @@ export function RightPanel() {
               onChange={(v) => setLive('sectionSpacing', v)}
             />
             <RangeSlider
-              label="Font Scale"
+              label={t('panel.fontScale')}
               value={Number(state.live.fontScale.toFixed(2))}
               defaultValue={DEFAULT_LIVE.fontScale}
               min={0.85}
@@ -269,7 +271,7 @@ export function RightPanel() {
               onChange={(v) => setLive('fontScale', v)}
             />
             <RangeSlider
-              label="Surface Opacity"
+              label={t('panel.surfaceOpacity')}
               value={Number(state.live.opacityLevel.toFixed(2))}
               defaultValue={DEFAULT_LIVE.opacityLevel}
               min={0.35}
@@ -286,29 +288,29 @@ export function RightPanel() {
         {/* Theme & Density (Segmented like glass-ui) */}
         <section className="space-y-4">
           <Segmented<DarkMode>
-            label="Preview Theme"
+            label={t('panel.previewTheme')}
             options={[
-              { value: 'false', label: 'Light' },
-              { value: 'true', label: 'Dark' },
-              { value: 'both', label: 'System' },
+              { value: 'false', label: t('panel.theme.light') },
+              { value: 'true', label: t('panel.theme.dark') },
+              { value: 'both', label: t('panel.theme.system') },
             ]}
             value={state.brand.darkMode}
             onChange={(v) => setBrand('darkMode', v)}
           />
 
           <Segmented<SpacingDensity>
-            label="Density"
+            label={t('panel.density')}
             options={[
-              { value: 'compact', label: 'Compact' },
-              { value: 'normal', label: 'Normal' },
-              { value: 'spacious', label: 'Spacious' },
+              { value: 'compact', label: t('panel.density.compact') },
+              { value: 'normal', label: t('panel.density.normal') },
+              { value: 'spacious', label: t('panel.density.spacious') },
             ]}
             value={state.brand.spacingDensity}
             onChange={(v) => setBrand('spacingDensity', v)}
           />
 
           <Segmented<string>
-            label="Radius"
+            label={t('panel.radius')}
             description={activeRadius}
             options={RADIUS_OPTIONS}
             value={
@@ -318,7 +320,7 @@ export function RightPanel() {
           />
 
           <Segmented<AnimationLevel>
-            label="Motion"
+            label={t('panel.motion')}
             options={[
               { value: 'none', label: 'None' },
               { value: 'minimal', label: 'Min' },
@@ -336,7 +338,7 @@ export function RightPanel() {
         <section className="space-y-2.5">
           <div className="flex items-baseline justify-between">
             <h3 className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-              Palette
+              {t('panel.palette')}
             </h3>
             {state.live.hueShift !== 0 && (
               <span className="font-mono text-[10px] text-muted-foreground">
@@ -347,17 +349,17 @@ export function RightPanel() {
 
           <div className="space-y-1.5">
             <ColorField
-              label="Primary"
+              label={t('panel.primary')}
               value={resolved.primary}
               onChange={(v) => setOverride('primaryColor', v)}
             />
             <ColorField
-              label="Secondary"
+              label={t('panel.secondary')}
               value={resolved.secondary}
               onChange={(v) => setOverride('secondaryColor', v)}
             />
             <ColorField
-              label="Accent"
+              label={t('panel.accent')}
               value={resolved.accent}
               onChange={(v) => setOverride('accentColor', v)}
             />
@@ -388,12 +390,12 @@ export function RightPanel() {
         {/* Typography */}
         <section className="space-y-3">
           <h3 className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-            Typography
+            {t('panel.typography')}
           </h3>
           <div className="grid grid-cols-2 gap-2">
             <div className="space-y-1">
               <label htmlFor="uf-heading-font" className="text-[10px] text-muted-foreground">
-                Heading
+                {t('panel.heading')}
               </label>
               <select
                 id="uf-heading-font"
@@ -410,7 +412,7 @@ export function RightPanel() {
             </div>
             <div className="space-y-1">
               <label htmlFor="uf-body-font" className="text-[10px] text-muted-foreground">
-                Body
+                {t('panel.body')}
               </label>
               <select
                 id="uf-body-font"
@@ -433,12 +435,12 @@ export function RightPanel() {
         {/* Brand & Target Stack */}
         <section className="space-y-3">
           <h3 className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-            Brand &amp; Stack
+            {t('panel.brandStack')}
           </h3>
 
           <div className="space-y-1">
             <label htmlFor="uf-brand-sys" className="text-[10px] text-muted-foreground">
-              Reference System
+              {t('panel.refSystem')}
             </label>
             <select
               id="uf-brand-sys"
@@ -459,7 +461,7 @@ export function RightPanel() {
 
           <div className="space-y-1">
             <label htmlFor="uf-brand-name" className="text-[10px] text-muted-foreground">
-              Product / Brand Name
+              {t('panel.brandName')}
             </label>
             <input
               id="uf-brand-name"
@@ -471,7 +473,7 @@ export function RightPanel() {
           </div>
 
           <div className="space-y-1.5">
-            <span className="text-[10px] text-muted-foreground">Target Framework</span>
+            <span className="text-[10px] text-muted-foreground">{t('panel.framework')}</span>
             <div className="grid grid-cols-3 gap-1 rounded-xl border border-border bg-foreground/[0.03] p-0.5">
               {TECH_OPTIONS.map((opt) => {
                 const active = state.techStack === opt.id
@@ -599,7 +601,7 @@ export function RightPanel() {
           )}
         >
           {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-          {copied ? 'DESIGN.md Copied' : 'Copy DESIGN.md'}
+          {copied ? t('panel.designMdCopied') : t('panel.copyDesignMd')}
         </button>
         <button
           type="button"

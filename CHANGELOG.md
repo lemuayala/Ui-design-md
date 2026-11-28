@@ -2,6 +2,14 @@
 
 All notable changes to **UIForge (`Ui-design-md`)** are documented in this file.
 
+## [0.4.0] - 2026-11-28
+
+### Added
+
+- **Dedicated Landing Page (`/`) & `/play` Route**: Interactive live showcase on `/` switching across 6 iconic visual systems, 3 page archetypes, and 4 wallpapers with real-time OKLch + WCAG AA token readouts and legacy share-URL redirect to `/play`.
+- **Bilingual UI (`EN` / `ES`)**: Zero-dependency dictionary i18n (`lib/i18n/`) across both Landing and Playground with `L` keyboard shortcut and header switcher.
+- **Architecture & Knowledge Graph (`graphify`)**: Added `docs/ARCHITECTURE.md`, `.graphifyignore`, and local `graphify` knowledge graph setup matching `glass-ui`.
+
 ## [0.3.0] - 2026-11-27
 
 ### Added

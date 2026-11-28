@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react'
 import { PlaygroundProvider } from '@/lib/playground-context'
+import { I18nProvider } from '@/lib/i18n/provider'
 
 type AppTheme = 'light' | 'dark'
 
@@ -55,7 +56,9 @@ export function Providers({ children }: { children: ReactNode }) {
 
   return (
     <AppThemeContext.Provider value={{ theme, toggleTheme }}>
-      <PlaygroundProvider>{children}</PlaygroundProvider>
+      <I18nProvider>
+        <PlaygroundProvider>{children}</PlaygroundProvider>
+      </I18nProvider>
     </AppThemeContext.Provider>
   )
 }

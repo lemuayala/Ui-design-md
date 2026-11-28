@@ -163,16 +163,19 @@ export function PlaygroundProvider({
     return sp.toString()
   }, [state, wallpaper])
 
-  // Sync URL silently
+  // Sync URL silently only inside playground routes (/play, /preview, /generator)
   useEffect(() => {
     if (!hydrated || typeof window === 'undefined') return
-    const nextUrl = `${window.location.pathname}?${queryString}`
-    window.history.replaceState(null, '', nextUrl)
+    const path = window.location.pathname
+    if (path === '/play' || path === '/preview' || path === '/generator') {
+      const nextUrl = `${path}?${queryString}`
+      window.history.replaceState(null, '', nextUrl)
+    }
   }, [hydrated, queryString])
 
   const shareUrl = useMemo(() => {
     if (typeof window === 'undefined') return ''
-    return `${window.location.origin}${window.location.pathname}?${queryString}`
+    return `${window.location.origin}/play?${queryString}`
   }, [queryString])
 
   const setPreset = useCallback((id: string) => {

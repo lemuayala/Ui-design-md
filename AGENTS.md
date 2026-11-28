@@ -32,12 +32,20 @@
 - Segmented controls use `components/playground/Segmented.tsx`; sliders use `RangeSlider` (`input.gg-range` with `--slider-pct`).
 - Preview templates in `lib/preview-html.ts` must never use emojis as UI icons; use crisp inline SVGs (`svgIcon`) that respect `--icon-stroke`.
 
-## `DESIGN.md` Prompts & Skills
+## `DESIGN.md` Prompts & Docs
 
 - Generator: `lib/prompt-generator.ts` (`generatePrompt`, `generateShortPrompt`, `resolveTokens`)
+- Architecture: `docs/ARCHITECTURE.md`
 - Spec: `docs/DESIGN-PROMPT-SPEC.md`
 - Visual schools: `docs/visual-directions.md`
 - Open Design skill manifests: `skills/_manifest.md`
+- Internationalization (EN + ES): `lib/i18n/dictionaries.ts` and `lib/i18n/provider.tsx` (every new UI label in `/` or `/play` must be added to both `en` and `es`).
+
+## Knowledge graph (graphify)
+
+- Local only: `graphify-out/` is git-ignored and rebuilt automatically via git hooks (`graphify hook install`).
+- Before reading code broadly: `graphify query "<question>" --budget 800`, `graphify explain "<symbol>"`, then read only the lines it points to.
+- After structural changes: `graphify update .` if the git hook did not run.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

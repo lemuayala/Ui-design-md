@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import { Copy, Check, Download, FileText, Code2, Palette } from 'lucide-react'
 import { usePlayground } from '@/lib/playground-context'
+import { useT } from '@/lib/i18n/provider'
 import {
   generatePrompt,
   generateShortPrompt,
@@ -101,6 +102,7 @@ function ModeTab({
 
 export function SpecPanel({ initialTab = 'design-md' }: { initialTab?: SpecTab }) {
   const { state, wallpaper, customWallpaper } = usePlayground()
+  const t = useT()
   const activeBrand = getBrandSystemById(state.brand.designSystem)
   const [tab, setTab] = useState<SpecTab>(initialTab)
   const [copiedMain, setCopiedMain] = useState(false)
@@ -174,7 +176,7 @@ export function SpecPanel({ initialTab = 'design-md' }: { initialTab?: SpecTab }
             </ModeTab>
           </div>
           <span className="hidden font-mono text-[10px] tabular-nums text-muted-foreground/60 2xl:inline">
-            {activeContent.length.toLocaleString()} chars
+            {activeContent.length.toLocaleString('en-US')} chars
           </span>
         </div>
 
@@ -201,7 +203,7 @@ export function SpecPanel({ initialTab = 'design-md' }: { initialTab?: SpecTab }
               ) : (
                 <Copy className="h-3.5 w-3.5" />
               )}
-              <span className="hidden sm:inline">Quick</span>
+              <span className="hidden sm:inline">{t('actions.quick')}</span>
             </button>
           )}
 
@@ -211,7 +213,7 @@ export function SpecPanel({ initialTab = 'design-md' }: { initialTab?: SpecTab }
             className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/10 px-2.5 text-xs font-medium text-primary transition-all hover:bg-primary/20 focus-ring"
           >
             {copiedMain ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-            <span>{copiedMain ? 'Copied' : 'Copy all'}</span>
+            <span>{copiedMain ? t('actions.copied') : t('actions.copyAll')}</span>
           </button>
         </div>
       </div>
@@ -248,10 +250,10 @@ export function SpecPanel({ initialTab = 'design-md' }: { initialTab?: SpecTab }
       ) : (
         <div className="shrink-0 border-t border-border/60 bg-foreground/[0.02] px-4 py-2.5">
           <p className="text-[11px] font-medium text-muted-foreground">
-            Use with Claude Code, Cursor, Antigravity, or v0
+            {t('panel.specHintTitle')}
           </p>
           <p className="mt-0.5 text-[11px] text-muted-foreground/80">
-            Drop <code className="rounded bg-foreground/[0.06] px-1 font-mono">DESIGN.md</code> in your repo root so your coding agent builds with exact OKLch tokens and states.
+            {t('panel.specHintBody')}
           </p>
         </div>
       )}

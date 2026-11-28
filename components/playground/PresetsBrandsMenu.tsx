@@ -5,6 +5,7 @@ import { Wand2, Check, ChevronDown, Search, X } from 'lucide-react'
 import { PRESETS } from '@/lib/presets'
 import { BRAND_CATEGORIES, BRAND_SYSTEMS, getBrandSystemById } from '@/lib/brand-systems'
 import { usePlayground } from '@/lib/playground-context'
+import { useT } from '@/lib/i18n/provider'
 import { Segmented } from './Segmented'
 import { cn } from '@/lib/utils'
 
@@ -16,6 +17,7 @@ export function PresetsBrandsMenu({
   onOpenChange: (open: boolean) => void
 }) {
   const { state, setPreset, setDesignSystem } = usePlayground()
+  const t = useT()
   const activeBrand = getBrandSystemById(state.brand.designSystem)
   const [tab, setTab] = useState<'presets' | 'brands'>(activeBrand ? 'brands' : 'presets')
   const [query, setQuery] = useState('')
@@ -91,8 +93,8 @@ export function PresetsBrandsMenu({
           <div className="space-y-2 pb-2 border-b border-border">
             <Segmented<'presets' | 'brands'>
               options={[
-                { value: 'presets', label: `Style Presets (${PRESETS.length})` },
-                { value: 'brands', label: `Brands (${BRAND_SYSTEMS.length})` },
+                { value: 'presets', label: `${t('menu.presetsTab')} (${PRESETS.length})` },
+                { value: 'brands', label: `${t('menu.brandsTab')} (${BRAND_SYSTEMS.length})` },
               ]}
               value={tab}
               onChange={setTab}
@@ -104,7 +106,7 @@ export function PresetsBrandsMenu({
                 <input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search Linear, Stripe, Apple, Spotify…"
+                  placeholder={t('menu.searchBrands')}
                   className="w-full rounded-xl border border-border bg-foreground/[0.04] py-1.5 pl-8 pr-7 text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-ring/40"
                   autoFocus
                 />

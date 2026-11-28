@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { usePlayground } from '@/lib/playground-context'
+import { useT } from '@/lib/i18n/provider'
 import { buildPreviewHTML } from '@/lib/preview-html'
 import { getBrandSystemById } from '@/lib/brand-systems'
 import {
@@ -47,6 +48,7 @@ export function BrowserView() {
     customWallpaper,
     setCustomWallpaper,
   } = usePlayground()
+  const t = useT()
   const activeBrand = getBrandSystemById(state.brand.designSystem)
   const [device, setDevice] = useState<Device>('desktop')
   const [refreshKey, setRefreshKey] = useState(0)
@@ -339,7 +341,7 @@ export function BrowserView() {
       {/* Wallpaper picker bar — exact glass-ui bottom bar */}
       <div className="flex shrink-0 flex-col gap-2 border-t border-border bg-background/90 px-3 py-2.5 backdrop-blur-none lg:bg-background/40 lg:backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-5 sm:py-3">
         <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-          Wallpaper
+          {t('panel.wallpaper')}
         </span>
         <WallpaperPicker
           value={wallpaper}
