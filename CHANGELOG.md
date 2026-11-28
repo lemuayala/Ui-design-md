@@ -2,6 +2,16 @@
 
 All notable changes to **UIForge (`Ui-design-md`)** are documented in this file.
 
+## [0.4.1] - 2026-11-28
+
+### Added
+
+- **Apple-Style Scroll Scenes on `/` (aligned with `glass-ui`)**:
+  - **Hero Recede & Masked Word Reveal**: Scroll-driven `.gg-hero-recede` (`--p`) scale/fade and baseline-masked hero headline stagger (`gg-hero-word`).
+  - **Pinned System Zoom (`LandingSystemZoom`)**: `200vh` sticky Apple zoom-out window (`scale(s0 → 1)`) over `Aurora` wallpaper + `TOKENS` backdrop, progressive card frosting (`0px → 28px`), and 4 orbiting semantic token chips.
+  - **Scroll-Lit Statement (`LandingStatement`)**: `145vh` pinned editorial statement illuminating word-by-word on scroll with gradient-accented `*key*` words (`parseMarkedWords`).
+  - **Typographic Counter-Slide (`LandingWordBand`) & Brand Marquee**: Scroll-driven counter-sliding display word band, infinite 24-system brand marquee, `.gg-parallax-rise` stage lift, shared `IntersectionObserver` (`Reveal` / `RevealWords`), and `@property --liquid-angle` conic `SiriCtaLink` CTAs — zero JS animation libraries, full `prefers-reduced-motion` and mobile-lite support.
+
 ## [0.4.0] - 2026-11-28
 
 ### Added

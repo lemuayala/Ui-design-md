@@ -105,14 +105,26 @@ export const dictionaries = {
     'landing.live': 'Interactive live preview below',
     'landing.scrollHint': 'Explore live',
 
+    'landing.zoom.eyebrow': 'Perceptual Tokens',
+    'landing.zoom.title': 'Scroll, and watch raw chaos become a system.',
+    'landing.zoom.cardTitle': 'UIForge Design Spec',
+    'landing.zoom.cardSub': 'OKLch · WCAG 2.1 AA · 9 Sections',
+    'landing.zoom.chip.color': 'OKLch Primary',
+    'landing.zoom.chip.contrast': 'WCAG Contrast',
+    'landing.zoom.chip.radius': 'Shape & Blur',
+    'landing.zoom.chip.brands': 'Brand Catalog',
+
+    'landing.statement':
+      'Nine *presets*. Twenty-four *brand* systems. Eight *screens* ready for any AI *agent*.',
+
     'landing.showcase.eyebrow': 'Interactive Studio',
-    'landing.showcase.title': 'One product. Any visual language.',
+    'landing.showcase.title': 'One *product*. Any visual *language*.',
     'landing.showcase.desc':
       'Switch between canonical brand systems and style presets below — every OKLch token, radius, font, and WCAG ratio updates live.',
     'landing.showcase.openWith': 'Open this exact setup in Playground',
 
     'landing.spec.eyebrow': 'Deterministic Spec',
-    'landing.spec.title': 'Stop AI-slop with a 9-section DESIGN.md.',
+    'landing.spec.title': 'Stop AI-slop with a 9-section *DESIGN.md*.',
     'landing.spec.desc':
       'Instead of vague prompts like “make it modern”, hand your coding agent exact HEX + OKLch palettes, fluid typography, spacing multiples, 9-state matrices, and copy-paste CSS custom properties.',
     'landing.spec.b1': 'Perceptual OKLch color system + live WCAG 2.1 AA contrast verification',
@@ -120,7 +132,7 @@ export const dictionaries = {
     'landing.spec.b3': 'Export DESIGN.md, :root CSS variables, standalone HTML, or PNG mockups',
 
     'landing.agents.eyebrow': 'Built for AI Agents',
-    'landing.agents.title': 'Works with every coding agent you use.',
+    'landing.agents.title': 'Works with every *coding* *agent* you use.',
     'landing.agents.desc':
       'Drop DESIGN.md at the root of your Next.js, React, Vue, SvelteKit, or Tailwind v4 repository — or reference any of the 137 brand cards in design-systems/.',
     'landing.agents.c1.title': 'Claude Code & Antigravity',
@@ -140,7 +152,7 @@ export const dictionaries = {
     'landing.steps.s3.desc': 'Copy DESIGN.md or tokens.css and let your AI build cohesive, accessible UI.',
 
     'landing.final.eyebrow': 'Free & Open Source',
-    'landing.final.title': 'Design your system once. Ship everywhere.',
+    'landing.final.title': 'Design your *system* once. Ship everywhere.',
     'landing.final.desc':
       'Open the full 3-panel playground to test all 8 screen archetypes, 24 brand systems, and live OKLch sliders.',
     'landing.footer': 'UIForge · Design System Playground & DESIGN.md Generator',
@@ -249,14 +261,26 @@ export const dictionaries = {
     'landing.live': 'Prueba interactiva en vivo abajo',
     'landing.scrollHint': 'Explorar en vivo',
 
+    'landing.zoom.eyebrow': 'Tokens Perceptuales',
+    'landing.zoom.title': 'Haz scroll y mira cómo nace un sistema real.',
+    'landing.zoom.cardTitle': 'UIForge Design Spec',
+    'landing.zoom.cardSub': 'OKLch · WCAG 2.1 AA · 9 Secciones',
+    'landing.zoom.chip.color': 'Primario OKLch',
+    'landing.zoom.chip.contrast': 'Contraste WCAG',
+    'landing.zoom.chip.radius': 'Forma y Blur',
+    'landing.zoom.chip.brands': 'Marcas Reales',
+
+    'landing.statement':
+      'Nueve *presets*. Veinticuatro *marcas* reales. Ocho *pantallas* listas para tu *agente* IA.',
+
     'landing.showcase.eyebrow': 'Estudio Interactivo',
-    'landing.showcase.title': 'Un mismo producto. Cualquier lenguaje visual.',
+    'landing.showcase.title': 'Un mismo *producto*. Cualquier lenguaje *visual*.',
     'landing.showcase.desc':
       'Cambia entre sistemas de marca reales y presets visuales aquí mismo: cada token OKLch, radio, fuente y contraste WCAG se recalcula al instante.',
     'landing.showcase.openWith': 'Abrir esta configuración en el Playground',
 
     'landing.spec.eyebrow': 'Especificación Determinista',
-    'landing.spec.title': 'Cero estética genérica de IA con DESIGN.md.',
+    'landing.spec.title': 'Cero estética genérica con *DESIGN.md*.',
     'landing.spec.desc':
       'En lugar de prompts ambiguos como “hazlo moderno”, entrégale a tu agente paletas exactas HEX + OKLch, tipografía fluida, escala de espaciado, matriz de 9 estados y variables CSS listas para pegar.',
     'landing.spec.b1': 'Sistema de color perceptual OKLch + auditoría WCAG 2.1 AA en tiempo real',
@@ -264,7 +288,7 @@ export const dictionaries = {
     'landing.spec.b3': 'Exporta DESIGN.md, variables CSS :root, HTML autónomo o capturas PNG',
 
     'landing.agents.eyebrow': 'Para Agentes de IA',
-    'landing.agents.title': 'Funciona con cada agente que ya usas.',
+    'landing.agents.title': 'Funciona con cada *agente* que ya usas.',
     'landing.agents.desc':
       'Guarda DESIGN.md en la raíz de tu proyecto Next.js, React, Vue, SvelteKit o Tailwind v4 — o usa cualquiera de las 137 fichas en design-systems/.',
     'landing.agents.c1.title': 'Claude Code y Antigravity',
@@ -284,7 +308,7 @@ export const dictionaries = {
     'landing.steps.s3.desc': 'Copia DESIGN.md o tokens.css y deja que tu IA construya interfaces cohesivas.',
 
     'landing.final.eyebrow': 'Gratis y Open Source',
-    'landing.final.title': 'Diseña tu sistema una vez. Despliega en cualquier stack.',
+    'landing.final.title': 'Diseña tu *sistema* una vez. Despliega en todo.',
     'landing.final.desc':
       'Abre el playground de 3 paneles para probar las 8 pantallas, las 24 marcas y los sliders OKLch en tiempo real.',
     'landing.footer': 'UIForge · Playground de Sistemas de Diseño y Generador DESIGN.md',
