@@ -1,0 +1,204 @@
+name: Release
+
+# Runs when a PR merges into main (or manually via workflow_dispatch).
+# 1. If the current version in package.json is ALREADY on npm and feat/fix commits landed,
+#    it automatically bumps the version (feat -> minor, fix/perf/refactor -> patch) across
+#    all monorepo packages + CHANGELOG.md and commits `chore(release): vX.Y.Z [skip ci]`.
+# 2. Publishes @lemuayala/ui-forge-core and @lemuayala/ui-forge-mcp to npm via OIDC Trusted Publishing
+#    (or NPM_TOKEN fallback on initial bootstrap), creates the GitHub Release, and publishes to the MCP Registry.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Force version bump (auto | patch | minor | major)"
+        required: false
+        default: "auto"
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Auto-Version & Publish @lemuayala/ui-forge-core + @lemuayala/ui-forge-mcp
+    if: github.event_name == 'workflow_dispatch' || !startsWith(github.event.head_commit.message, 'chore(release):')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # auto-bump commit + git tag + GitHub Release
+      id-token: write # npm OIDC Trusted Publishing + MCP Registry GitHub OIDC
+
+    steps:
+      - name: Checkout repository (full history & tags)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      - name: Upgrade npm for OIDC trusted publishing
+        run: npm install -g npm@latest
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Auto-bump version on merge if current version is already published on npm
+        id: version
+        run: |
+          set -euo pipefail
+          CORE_NAME=$(node -p "require('./packages/core/package.json').name")
+          CURRENT_VER=$(node -p "require('./package.json').version")
+          INPUT_BUMP="${{ inputs.bump || 'auto' }}"
+
+          if [ "$INPUT_BUMP" != "auto" ]; then
+            BUMP="$INPUT_BUMP"
+          elif npm view "$CORE_NAME@$CURRENT_VER" version >/dev/null 2>&1; then
+            LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
+            if [ -n "$LAST_TAG" ]; then
+              SUBJECTS=$(git log "$LAST_TAG..HEAD" --no-merges --pretty=format:"%s" || true)
+            else
+              SUBJECTS=$(git log -n 10 --no-merges --pretty=format:"%s" || true)
+            fi
+
+            if echo "$SUBJECTS" | grep -qE "^feat(\(.+\))?!?:"; then
+              BUMP="minor"
+            elif echo "$SUBJECTS" | grep -qE "^(fix|perf|refactor)(\(.+\))?!?:"; then
+              BUMP="patch"
+            else
+              echo "No feat/fix/perf/refactor commits since $LAST_TAG and $CURRENT_VER is already on npm — skipping release."
+              echo "should_release=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          else
+            echo "$CORE_NAME@$CURRENT_VER is not yet on npm — releasing $CURRENT_VER as-is."
+            echo "version=$CURRENT_VER" >> "$GITHUB_OUTPUT"
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          NEW_VER=$(node scripts/bump-version.mjs "$BUMP")
+          echo "Auto-bumped monorepo version: $CURRENT_VER -> $NEW_VER"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore(release): v$NEW_VER [skip ci]"
+          git push origin HEAD:main
+          # Keep dev fast-forwarded if possible
+          git push origin HEAD:dev || true
+
+          echo "version=$NEW_VER" >> "$GITHUB_OUTPUT"
+          echo "should_release=true" >> "$GITHUB_OUTPUT"
+
+      - name: Quality gate (lint, typecheck, tests with coverage)
+        if: steps.version.outputs.should_release == 'true'
+        run: |
+          node scripts/changelog-section.mjs > /dev/null
+          pnpm lint
+          pnpm typecheck
+          pnpm test:coverage
+
+      - name: Build packages & verify server.json MCP Registry schema
+        if: steps.version.outputs.should_release == 'true'
+        run: |
+          pnpm run build:packages
+          node -e '
+            const pkg = require("./packages/mcp/package.json");
+            const server = require("./packages/mcp/server.json");
+            const npmPkg = server.packages.find((p) => p.registryType === "npm");
+            const errors = [];
+            if (pkg.mcpName !== server.name) errors.push(`mcpName ${pkg.mcpName} != server.json name ${server.name}`);
+            if (server.version !== pkg.version) errors.push(`server.json version ${server.version} != package version ${pkg.version}`);
+            if (!npmPkg || npmPkg.identifier !== pkg.name) errors.push("server.json npm identifier mismatch");
+            if (npmPkg && npmPkg.version !== pkg.version) errors.push("server.json npm package version mismatch");
+            if (!server.description || server.description.length > 100) errors.push(`server.json description must be 1-100 chars (got ${server.description?.length ?? 0})`);
+            if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
+          '
+
+      - name: Publish @lemuayala/ui-forge-core & @lemuayala/ui-forge-mcp to npm
+        if: steps.version.outputs.should_release == 'true'
+        id: npm_publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          for DIR in packages/core packages/mcp; do
+            NAME=$(node -p "require('./$DIR/package.json').name")
+            VERSION=$(node -p "require('./$DIR/package.json').version")
+            if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
+              echo "$NAME@$VERSION already on npm — skipping"
+            else
+              if pnpm --filter "$NAME" publish --access public --provenance --no-git-checks; then
+                echo "Published $NAME@$VERSION"
+              else
+                echo "::warning title=Initial npm bootstrap required::Could not publish $NAME@$VERSION automatically. For brand-new packages on npm, run 'npm login && pnpm release:publish' once locally (or set NPM_TOKEN secret once), then configure Trusted Publisher (GitHub Actions -> lemuayala/Ui-design-md -> release.yml) on npmjs.com."
+                echo "npm_ready=false" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+            fi
+          done
+          echo "npm_ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release (skip if tag already exists)
+        if: steps.version.outputs.should_release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          TAG="v$VERSION"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "$TAG already released — skipping"
+          else
+            node scripts/changelog-section.mjs "$VERSION" > release-notes.md
+            gh release create "$TAG" --target "$(git rev-parse HEAD)" --title "$TAG" --notes-file release-notes.md
+          fi
+
+      - name: Smoke test published packages from npm
+        if: steps.version.outputs.should_release == 'true' && steps.npm_publish.outputs.npm_ready == 'true'
+        run: pnpm smoke:published
+
+      - name: Install Cosign
+        if: steps.version.outputs.should_release == 'true' && steps.npm_publish.outputs.npm_ready == 'true'
+        uses: sigstore/cosign-installer@v3
+
+      - name: Publish to Official MCP Registry (skip if already registered)
+        if: steps.version.outputs.should_release == 'true' && steps.npm_publish.outputs.npm_ready == 'true'
+        working-directory: packages/mcp
+        env:
+          MCP_PUBLISHER_VERSION: v1.8.1
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          ./mcp-publisher validate server.json
+          ./mcp-publisher login github-oidc
+          if ./mcp-publisher publish 2>&1 | tee publish.log; then
+            exit 0
+          elif grep -qiE "already exists|duplicate|already published" publish.log; then
+            echo "Already in MCP Registry — skipping"
+          else
+            exit 1
+          fi
