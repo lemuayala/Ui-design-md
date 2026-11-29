@@ -13,7 +13,7 @@ export const SITE_URL =
   (typeof process !== 'undefined' ? process.env.NEXT_PUBLIC_SITE_URL : undefined)?.replace(
     /\/$/,
     '',
-  ) || 'https://ui-forge.vercel.app'
+  ) || 'https://ui-forge-play.vercel.app'
 
 export const GITHUB_REPO_URL =
   (typeof process !== 'undefined' ? process.env.NEXT_PUBLIC_GITHUB_URL : undefined) ||
