@@ -5,20 +5,20 @@
 - **Catalog ID:** `deno`
 - **Category:** Runtime
 - **Visual direction:** Tech Utility
-- **Tokens origin:** Tech Utility reference scale (HEX + OKLch computed)
+- **Tokens origin:** Canonical brand palette (HEX + OKLch computed)
 
 ## 2. Color System
 
 | Role | HEX | OKLch | Use |
 |------|-----|-------|-----|
-| Primary | `#0ea5e9` | `oklch(68.5% 0.148 237.3)` | CTA, links, focus |
-| Secondary | `#1e293b` | `oklch(27.9% 0.037 260.0)` | Surfaces secundarias |
-| Accent | `#22d3ee` | `oklch(79.7% 0.134 211.5)` | Highlights |
-| Background | `#090d16` | `oklch(16.0% 0.020 265.6)` | Body |
-| Surface | `#111827` | `oklch(21.0% 0.032 264.7)` | Cards |
-| Border | `#263244` | `oklch(31.5% 0.036 258.3)` | Divisores |
-| Text | `#f8fafc` | `oklch(98.4% 0.003 247.9)` | Principal |
-| Text-muted | `#94a3b8` | `oklch(71.1% 0.035 256.8)` | Secundario |
+| Primary | `#70ffaf` | `oklch(90.1% 0.168 156.1)` | CTA, links, focus |
+| Secondary | `#0ea5e9` | `oklch(68.5% 0.148 237.3)` | Surfaces secundarias |
+| Accent | `#6366f1` | `oklch(58.5% 0.204 277.1)` | Highlights |
+| Background | `#0c0f12` | `oklch(16.6% 0.008 248.3)` | Body |
+| Surface | `#151a20` | `oklch(21.5% 0.014 253.1)` | Cards |
+| Border | `#252e38` | `oklch(29.7% 0.022 251.3)` | Divisores |
+| Text | `#f2f6fa` | `oklch(97.1% 0.007 247.9)` | Principal |
+| Text-muted | `#8b98a6` | `oklch(67.4% 0.026 250.2)` | Secundario |
 | Success | `#22c55e` | `oklch(72.3% 0.192 149.6)` | OK |
 | Warning | `#f59e0b` | `oklch(76.9% 0.165 70.1)` | Aviso |
 | Error | `#ef4444` | `oklch(63.7% 0.208 25.3)` | Error |

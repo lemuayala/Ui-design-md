@@ -5,20 +5,20 @@
 - **Catalog ID:** `nginx`
 - **Category:** Infra
 - **Visual direction:** Tech Utility
-- **Tokens origin:** Tech Utility reference scale (HEX + OKLch computed)
+- **Tokens origin:** Canonical brand palette (HEX + OKLch computed)
 
 ## 2. Color System
 
 | Role | HEX | OKLch | Use |
 |------|-----|-------|-----|
-| Primary | `#0ea5e9` | `oklch(68.5% 0.148 237.3)` | CTA, links, focus |
-| Secondary | `#1e293b` | `oklch(27.9% 0.037 260.0)` | Surfaces secundarias |
-| Accent | `#22d3ee` | `oklch(79.7% 0.134 211.5)` | Highlights |
-| Background | `#090d16` | `oklch(16.0% 0.020 265.6)` | Body |
-| Surface | `#111827` | `oklch(21.0% 0.032 264.7)` | Cards |
-| Border | `#263244` | `oklch(31.5% 0.036 258.3)` | Divisores |
-| Text | `#f8fafc` | `oklch(98.4% 0.003 247.9)` | Principal |
-| Text-muted | `#94a3b8` | `oklch(71.1% 0.035 256.8)` | Secundario |
+| Primary | `#009639` | `oklch(58.7% 0.171 147.7)` | CTA, links, focus |
+| Secondary | `#00712b` | `oklch(47.9% 0.138 148.2)` | Surfaces secundarias |
+| Accent | `#10b981` | `oklch(69.6% 0.149 162.5)` | Highlights |
+| Background | `#0d1410` | `oklch(18.2% 0.013 159.7)` | Body |
+| Surface | `#16211b` | `oklch(23.5% 0.019 160.6)` | Cards |
+| Border | `#26382e` | `oklch(32.2% 0.029 159.9)` | Divisores |
+| Text | `#f0f7f2` | `oklch(96.9% 0.010 155.1)` | Principal |
+| Text-muted | `#8ca393` | `oklch(69.3% 0.035 155.0)` | Secundario |
 | Success | `#22c55e` | `oklch(72.3% 0.192 149.6)` | OK |
 | Warning | `#f59e0b` | `oklch(76.9% 0.165 70.1)` | Aviso |
 | Error | `#ef4444` | `oklch(63.7% 0.208 25.3)` | Error |

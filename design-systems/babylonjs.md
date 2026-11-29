@@ -5,20 +5,20 @@
 - **Catalog ID:** `babylonjs`
 - **Category:** 3D
 - **Visual direction:** Tech Utility
-- **Tokens origin:** Tech Utility reference scale (HEX + OKLch computed)
+- **Tokens origin:** Canonical brand palette (HEX + OKLch computed)
 
 ## 2. Color System
 
 | Role | HEX | OKLch | Use |
 |------|-----|-------|-----|
-| Primary | `#0ea5e9` | `oklch(68.5% 0.148 237.3)` | CTA, links, focus |
-| Secondary | `#1e293b` | `oklch(27.9% 0.037 260.0)` | Surfaces secundarias |
-| Accent | `#22d3ee` | `oklch(79.7% 0.134 211.5)` | Highlights |
-| Background | `#090d16` | `oklch(16.0% 0.020 265.6)` | Body |
-| Surface | `#111827` | `oklch(21.0% 0.032 264.7)` | Cards |
-| Border | `#263244` | `oklch(31.5% 0.036 258.3)` | Divisores |
-| Text | `#f8fafc` | `oklch(98.4% 0.003 247.9)` | Principal |
-| Text-muted | `#94a3b8` | `oklch(71.1% 0.035 256.8)` | Secundario |
+| Primary | `#bb464b` | `oklch(55.5% 0.151 21.0)` | CTA, links, focus |
+| Secondary | `#e0684b` | `oklch(65.7% 0.157 34.8)` | Surfaces secundarias |
+| Accent | `#2a9d8f` | `oklch(63.0% 0.101 183.0)` | Highlights |
+| Background | `#141216` | `oklch(18.6% 0.009 308.0)` | Body |
+| Surface | `#201c24` | `oklch(23.5% 0.016 307.7)` | Cards |
+| Border | `#332d39` | `oklch(30.9% 0.023 307.6)` | Divisores |
+| Text | `#f3f1f5` | `oklch(96.1% 0.006 308.4)` | Principal |
+| Text-muted | `#9e97a6` | `oklch(68.7% 0.023 306.7)` | Secundario |
 | Success | `#22c55e` | `oklch(72.3% 0.192 149.6)` | OK |
 | Warning | `#f59e0b` | `oklch(76.9% 0.165 70.1)` | Aviso |
 | Error | `#ef4444` | `oklch(63.7% 0.208 25.3)` | Error |

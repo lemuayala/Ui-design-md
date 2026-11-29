@@ -5,20 +5,20 @@
 - **Catalog ID:** `storybook`
 - **Category:** Tool
 - **Visual direction:** Modern Minimal
-- **Tokens origin:** Modern Minimal reference scale (HEX + OKLch computed)
+- **Tokens origin:** Canonical brand palette (HEX + OKLch computed)
 
 ## 2. Color System
 
 | Role | HEX | OKLch | Use |
 |------|-----|-------|-----|
-| Primary | `#18181b` | `oklch(21.0% 0.006 285.9)` | CTA, links, focus |
-| Secondary | `#f4f4f5` | `oklch(96.7% 0.001 286.4)` | Surfaces secundarias |
-| Accent | `#2563eb` | `oklch(54.6% 0.215 262.9)` | Highlights |
+| Primary | `#ff4785` | `oklch(67.9% 0.222 5.2)` | CTA, links, focus |
+| Secondary | `#1ea7fd` | `oklch(70.2% 0.165 244.0)` | Surfaces secundarias |
+| Accent | `#66bf3c` | `oklch(72.3% 0.187 137.4)` | Highlights |
 | Background | `#ffffff` | `oklch(100.0% 0.000 89.9)` | Body |
-| Surface | `#fafafa` | `oklch(98.5% 0.000 89.9)` | Cards |
-| Border | `#e4e4e7` | `oklch(92.0% 0.004 286.3)` | Divisores |
-| Text | `#09090b` | `oklch(14.1% 0.004 285.8)` | Principal |
-| Text-muted | `#71717a` | `oklch(55.2% 0.014 285.9)` | Secundario |
+| Surface | `#f6f9fc` | `oklch(98.1% 0.005 247.9)` | Cards |
+| Border | `#e3e8ed` | `oklch(92.9% 0.009 247.9)` | Divisores |
+| Text | `#2e3438` | `oklch(32.1% 0.011 236.9)` | Principal |
+| Text-muted | `#6c767d` | `oklch(56.0% 0.016 238.2)` | Secundario |
 | Success | `#22c55e` | `oklch(72.3% 0.192 149.6)` | OK |
 | Warning | `#f59e0b` | `oklch(76.9% 0.165 70.1)` | Aviso |
 | Error | `#ef4444` | `oklch(63.7% 0.208 25.3)` | Error |

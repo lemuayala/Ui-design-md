@@ -908,7 +908,7 @@ Respeta tokens semánticos (:root), matriz de 9 estados y contraste AA.`
       {/* Footer */}
       <footer className="relative z-10 flex flex-col items-center justify-between gap-2 border-t border-border bg-background/85 px-6 py-5 text-center sm:flex-row md:bg-background/60 md:backdrop-blur-xl">
         <p className="text-xs text-muted-foreground">
-          {t('landing.footer')} · <span className="font-mono">v0.4.3</span>
+          {t('landing.footer')} · <span className="font-mono">v0.5.0</span>
         </p>
         <p className="text-[11px] text-muted-foreground">
           {t('footer.madeBy')}{' '}

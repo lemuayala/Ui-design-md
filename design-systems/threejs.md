@@ -5,20 +5,20 @@
 - **Catalog ID:** `threejs`
 - **Category:** 3D
 - **Visual direction:** Tech Utility
-- **Tokens origin:** Tech Utility reference scale (HEX + OKLch computed)
+- **Tokens origin:** Canonical brand palette (HEX + OKLch computed)
 
 ## 2. Color System
 
 | Role | HEX | OKLch | Use |
 |------|-----|-------|-----|
-| Primary | `#0ea5e9` | `oklch(68.5% 0.148 237.3)` | CTA, links, focus |
-| Secondary | `#1e293b` | `oklch(27.9% 0.037 260.0)` | Surfaces secundarias |
-| Accent | `#22d3ee` | `oklch(79.7% 0.134 211.5)` | Highlights |
-| Background | `#090d16` | `oklch(16.0% 0.020 265.6)` | Body |
-| Surface | `#111827` | `oklch(21.0% 0.032 264.7)` | Cards |
-| Border | `#263244` | `oklch(31.5% 0.036 258.3)` | Divisores |
-| Text | `#f8fafc` | `oklch(98.4% 0.003 247.9)` | Principal |
-| Text-muted | `#94a3b8` | `oklch(71.1% 0.035 256.8)` | Secundario |
+| Primary | `#049ef4` | `oklch(67.4% 0.166 244.2)` | CTA, links, focus |
+| Secondary | `#222222` | `oklch(25.2% 0.000 89.9)` | Surfaces secundarias |
+| Accent | `#38bdf8` | `oklch(75.4% 0.139 232.7)` | Highlights |
+| Background | `#0b0c10` | `oklch(15.5% 0.009 274.3)` | Body |
+| Surface | `#15171e` | `oklch(20.6% 0.014 272.6)` | Cards |
+| Border | `#262936` | `oklch(28.4% 0.024 274.6)` | Divisores |
+| Text | `#f3f4f6` | `oklch(96.7% 0.003 264.5)` | Principal |
+| Text-muted | `#9ca3af` | `oklch(71.4% 0.019 261.3)` | Secundario |
 | Success | `#22c55e` | `oklch(72.3% 0.192 149.6)` | OK |
 | Warning | `#f59e0b` | `oklch(76.9% 0.165 70.1)` | Aviso |
 | Error | `#ef4444` | `oklch(63.7% 0.208 25.3)` | Error |

@@ -5,18 +5,18 @@
 - **Catalog ID:** `zod`
 - **Category:** Validation
 - **Visual direction:** Tech Utility
-- **Tokens origin:** Tech Utility reference scale (HEX + OKLch computed)
+- **Tokens origin:** Canonical brand palette (HEX + OKLch computed)
 
 ## 2. Color System
 
 | Role | HEX | OKLch | Use |
 |------|-----|-------|-----|
-| Primary | `#0ea5e9` | `oklch(68.5% 0.148 237.3)` | CTA, links, focus |
-| Secondary | `#1e293b` | `oklch(27.9% 0.037 260.0)` | Surfaces secundarias |
-| Accent | `#22d3ee` | `oklch(79.7% 0.134 211.5)` | Highlights |
-| Background | `#090d16` | `oklch(16.0% 0.020 265.6)` | Body |
-| Surface | `#111827` | `oklch(21.0% 0.032 264.7)` | Cards |
-| Border | `#263244` | `oklch(31.5% 0.036 258.3)` | Divisores |
+| Primary | `#3068b7` | `oklch(52.1% 0.138 257.5)` | CTA, links, focus |
+| Secondary | `#1e3a8a` | `oklch(37.9% 0.138 265.5)` | Surfaces secundarias |
+| Accent | `#38bdf8` | `oklch(75.4% 0.139 232.7)` | Highlights |
+| Background | `#0f172a` | `oklch(20.8% 0.040 265.8)` | Body |
+| Surface | `#1e293b` | `oklch(27.9% 0.037 260.0)` | Cards |
+| Border | `#334155` | `oklch(37.2% 0.039 257.3)` | Divisores |
 | Text | `#f8fafc` | `oklch(98.4% 0.003 247.9)` | Principal |
 | Text-muted | `#94a3b8` | `oklch(71.1% 0.035 256.8)` | Secundario |
 | Success | `#22c55e` | `oklch(72.3% 0.192 149.6)` | OK |

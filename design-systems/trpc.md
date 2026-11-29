@@ -5,20 +5,20 @@
 - **Catalog ID:** `trpc`
 - **Category:** API
 - **Visual direction:** Tech Utility
-- **Tokens origin:** Tech Utility reference scale (HEX + OKLch computed)
+- **Tokens origin:** Canonical brand palette (HEX + OKLch computed)
 
 ## 2. Color System
 
 | Role | HEX | OKLch | Use |
 |------|-----|-------|-----|
-| Primary | `#0ea5e9` | `oklch(68.5% 0.148 237.3)` | CTA, links, focus |
-| Secondary | `#1e293b` | `oklch(27.9% 0.037 260.0)` | Surfaces secundarias |
-| Accent | `#22d3ee` | `oklch(79.7% 0.134 211.5)` | Highlights |
-| Background | `#090d16` | `oklch(16.0% 0.020 265.6)` | Body |
-| Surface | `#111827` | `oklch(21.0% 0.032 264.7)` | Cards |
-| Border | `#263244` | `oklch(31.5% 0.036 258.3)` | Divisores |
-| Text | `#f8fafc` | `oklch(98.4% 0.003 247.9)` | Principal |
-| Text-muted | `#94a3b8` | `oklch(71.1% 0.035 256.8)` | Secundario |
+| Primary | `#398ccb` | `oklch(61.8% 0.124 244.9)` | CTA, links, focus |
+| Secondary | `#2563eb` | `oklch(54.6% 0.215 262.9)` | Surfaces secundarias |
+| Accent | `#38bdf8` | `oklch(75.4% 0.139 232.7)` | Highlights |
+| Background | `#0e131a` | `oklch(18.5% 0.016 256.8)` | Body |
+| Surface | `#161f2b` | `oklch(23.6% 0.027 255.8)` | Cards |
+| Border | `#263447` | `oklch(32.1% 0.039 256.2)` | Divisores |
+| Text | `#f1f5f9` | `oklch(96.8% 0.007 247.9)` | Principal |
+| Text-muted | `#8fa1b5` | `oklch(70.2% 0.036 251.1)` | Secundario |
 | Success | `#22c55e` | `oklch(72.3% 0.192 149.6)` | OK |
 | Warning | `#f59e0b` | `oklch(76.9% 0.165 70.1)` | Aviso |
 | Error | `#ef4444` | `oklch(63.7% 0.208 25.3)` | Error |

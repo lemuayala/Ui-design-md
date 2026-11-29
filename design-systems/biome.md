@@ -5,19 +5,19 @@
 - **Catalog ID:** `biome`
 - **Category:** Toolchain
 - **Visual direction:** Tech Utility
-- **Tokens origin:** Tech Utility reference scale (HEX + OKLch computed)
+- **Tokens origin:** Canonical brand palette (HEX + OKLch computed)
 
 ## 2. Color System
 
 | Role | HEX | OKLch | Use |
 |------|-----|-------|-----|
-| Primary | `#0ea5e9` | `oklch(68.5% 0.148 237.3)` | CTA, links, focus |
-| Secondary | `#1e293b` | `oklch(27.9% 0.037 260.0)` | Surfaces secundarias |
-| Accent | `#22d3ee` | `oklch(79.7% 0.134 211.5)` | Highlights |
-| Background | `#090d16` | `oklch(16.0% 0.020 265.6)` | Body |
-| Surface | `#111827` | `oklch(21.0% 0.032 264.7)` | Cards |
-| Border | `#263244` | `oklch(31.5% 0.036 258.3)` | Divisores |
-| Text | `#f8fafc` | `oklch(98.4% 0.003 247.9)` | Principal |
+| Primary | `#60a5fa` | `oklch(71.4% 0.143 254.6)` | CTA, links, focus |
+| Secondary | `#f59e0b` | `oklch(76.9% 0.165 70.1)` | Surfaces secundarias |
+| Accent | `#34d399` | `oklch(77.3% 0.153 163.2)` | Highlights |
+| Background | `#0f141c` | `oklch(19.0% 0.018 259.7)` | Body |
+| Surface | `#18202c` | `oklch(24.2% 0.026 258.3)` | Cards |
+| Border | `#2a3648` | `oklch(33.0% 0.036 258.3)` | Divisores |
+| Text | `#f1f5f9` | `oklch(96.8% 0.007 247.9)` | Principal |
 | Text-muted | `#94a3b8` | `oklch(71.1% 0.035 256.8)` | Secundario |
 | Success | `#22c55e` | `oklch(72.3% 0.192 149.6)` | OK |
 | Warning | `#f59e0b` | `oklch(76.9% 0.165 70.1)` | Aviso |

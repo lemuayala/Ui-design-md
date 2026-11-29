@@ -5,20 +5,20 @@
 - **Catalog ID:** `corporate-blue`
 - **Category:** Theme
 - **Visual direction:** Modern Minimal
-- **Tokens origin:** Modern Minimal reference scale (HEX + OKLch computed)
+- **Tokens origin:** Canonical brand palette (HEX + OKLch computed)
 
 ## 2. Color System
 
 | Role | HEX | OKLch | Use |
 |------|-----|-------|-----|
-| Primary | `#18181b` | `oklch(21.0% 0.006 285.9)` | CTA, links, focus |
-| Secondary | `#f4f4f5` | `oklch(96.7% 0.001 286.4)` | Surfaces secundarias |
-| Accent | `#2563eb` | `oklch(54.6% 0.215 262.9)` | Highlights |
-| Background | `#ffffff` | `oklch(100.0% 0.000 89.9)` | Body |
-| Surface | `#fafafa` | `oklch(98.5% 0.000 89.9)` | Cards |
-| Border | `#e4e4e7` | `oklch(92.0% 0.004 286.3)` | Divisores |
-| Text | `#09090b` | `oklch(14.1% 0.004 285.8)` | Principal |
-| Text-muted | `#71717a` | `oklch(55.2% 0.014 285.9)` | Secundario |
+| Primary | `#1d4ed8` | `oklch(48.8% 0.217 264.4)` | CTA, links, focus |
+| Secondary | `#0f172a` | `oklch(20.8% 0.040 265.8)` | Surfaces secundarias |
+| Accent | `#0284c7` | `oklch(58.8% 0.139 242.0)` | Highlights |
+| Background | `#f8fafc` | `oklch(98.4% 0.003 247.9)` | Body |
+| Surface | `#ffffff` | `oklch(100.0% 0.000 89.9)` | Cards |
+| Border | `#e2e8f0` | `oklch(92.9% 0.013 255.5)` | Divisores |
+| Text | `#0f172a` | `oklch(20.8% 0.040 265.8)` | Principal |
+| Text-muted | `#475569` | `oklch(44.6% 0.037 257.3)` | Secundario |
 | Success | `#22c55e` | `oklch(72.3% 0.192 149.6)` | OK |
 | Warning | `#f59e0b` | `oklch(76.9% 0.165 70.1)` | Aviso |
 | Error | `#ef4444` | `oklch(63.7% 0.208 25.3)` | Error |

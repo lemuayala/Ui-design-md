@@ -59,6 +59,16 @@ const defaultOverrides: PlaygroundState['overrides'] = {
 }
 
 const VALID_WALLPAPERS: WallpaperId[] = ['aurora', 'sunset', 'ocean', 'ember', 'mono', 'custom']
+const PROFILE_STORAGE_KEY = 'uiforge-profile-v1'
+
+interface StoredProfile {
+  techStack?: TechStack
+  brandName?: string
+  contentTone?: BrandTokens['contentTone']
+  iconLibrary?: BrandTokens['iconLibrary']
+  brandKeywords?: string[]
+  wallpaper?: Exclude<WallpaperId, 'custom'>
+}
 
 const PlaygroundContext = createContext<PlaygroundContextValue | null>(null)
 
@@ -84,9 +94,17 @@ export function PlaygroundProvider({
   const [presetsOpen, setPresetsOpen] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
 
-  // Hydrate from URL query params once on mount
+  // Hydrate from localStorage profile + URL query params once on mount (URL takes precedence)
   useEffect(() => {
     try {
+      let stored: StoredProfile = {}
+      try {
+        const raw = window.localStorage.getItem(PROFILE_STORAGE_KEY)
+        if (raw) stored = JSON.parse(raw) as StoredProfile
+      } catch {
+        /* ignore storage errors */
+      }
+
       const sp = new URLSearchParams(window.location.search)
       const uiId = sp.get('ui')
       const presetId = sp.get('preset')
@@ -103,6 +121,8 @@ export function PlaygroundProvider({
 
       if (wpId && VALID_WALLPAPERS.includes(wpId) && wpId !== 'custom') {
         setWallpaper(wpId)
+      } else if (stored.wallpaper && VALID_WALLPAPERS.includes(stored.wallpaper)) {
+        setWallpaper(stored.wallpaper)
       }
 
       setState((prev) => {
@@ -118,10 +138,13 @@ export function PlaygroundProvider({
           ...prev,
           preset: matchedPreset ?? prev.preset,
           uiType: matchedUi ?? prev.uiType,
-          techStack: stack ?? prev.techStack,
+          techStack: stack ?? stored.techStack ?? prev.techStack,
           brand: {
             ...prev.brand,
-            brandName: name ?? prev.brand.brandName,
+            brandName: name ?? stored.brandName ?? prev.brand.brandName,
+            contentTone: stored.contentTone ?? prev.brand.contentTone,
+            iconLibrary: stored.iconLibrary ?? prev.brand.iconLibrary,
+            brandKeywords: stored.brandKeywords ?? prev.brand.brandKeywords,
             designSystem: matchedBrand ? matchedBrand.id : prev.brand.designSystem,
             darkMode: dm ?? (matchedBrand ? matchedBrand.defaultDarkMode : prev.brand.darkMode),
             spacingDensity:
@@ -140,6 +163,32 @@ export function PlaygroundProvider({
     }
     setHydrated(true)
   }, [])
+
+  // Persist Project Profile in localStorage
+  useEffect(() => {
+    if (!hydrated || typeof window === 'undefined') return
+    try {
+      const profile: StoredProfile = {
+        techStack: state.techStack,
+        brandName: state.brand.brandName,
+        contentTone: state.brand.contentTone,
+        iconLibrary: state.brand.iconLibrary,
+        brandKeywords: state.brand.brandKeywords,
+        wallpaper: wallpaper !== 'custom' ? wallpaper : undefined,
+      }
+      window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile))
+    } catch {
+      /* ignore quota errors */
+    }
+  }, [
+    hydrated,
+    state.techStack,
+    state.brand.brandName,
+    state.brand.contentTone,
+    state.brand.iconLibrary,
+    state.brand.brandKeywords,
+    wallpaper,
+  ])
 
   const queryString = useMemo(() => {
     const sp = new URLSearchParams()

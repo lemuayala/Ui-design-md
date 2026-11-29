@@ -5,20 +5,20 @@
 - **Catalog ID:** `wordpress`
 - **Category:** CMS
 - **Visual direction:** Modern Minimal
-- **Tokens origin:** Modern Minimal reference scale (HEX + OKLch computed)
+- **Tokens origin:** Canonical brand palette (HEX + OKLch computed)
 
 ## 2. Color System
 
 | Role | HEX | OKLch | Use |
 |------|-----|-------|-----|
-| Primary | `#18181b` | `oklch(21.0% 0.006 285.9)` | CTA, links, focus |
-| Secondary | `#f4f4f5` | `oklch(96.7% 0.001 286.4)` | Surfaces secundarias |
-| Accent | `#2563eb` | `oklch(54.6% 0.215 262.9)` | Highlights |
+| Primary | `#3858e9` | `oklch(53.1% 0.221 268.0)` | CTA, links, focus |
+| Secondary | `#21759b` | `oklch(53.1% 0.097 232.9)` | Surfaces secundarias |
+| Accent | `#00a32a` | `oklch(62.2% 0.196 144.9)` | Highlights |
 | Background | `#ffffff` | `oklch(100.0% 0.000 89.9)` | Body |
-| Surface | `#fafafa` | `oklch(98.5% 0.000 89.9)` | Cards |
-| Border | `#e4e4e7` | `oklch(92.0% 0.004 286.3)` | Divisores |
-| Text | `#09090b` | `oklch(14.1% 0.004 285.8)` | Principal |
-| Text-muted | `#71717a` | `oklch(55.2% 0.014 285.9)` | Secundario |
+| Surface | `#f6f7f7` | `oklch(97.5% 0.001 197.1)` | Cards |
+| Border | `#dcdcde` | `oklch(89.5% 0.003 286.3)` | Divisores |
+| Text | `#1e1e1e` | `oklch(23.5% 0.000 89.9)` | Principal |
+| Text-muted | `#646970` | `oklch(51.9% 0.013 256.7)` | Secundario |
 | Success | `#22c55e` | `oklch(72.3% 0.192 149.6)` | OK |
 | Warning | `#f59e0b` | `oklch(76.9% 0.165 70.1)` | Aviso |
 | Error | `#ef4444` | `oklch(63.7% 0.208 25.3)` | Error |

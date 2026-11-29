@@ -5,20 +5,20 @@
 - **Catalog ID:** `playwright`
 - **Category:** Testing
 - **Visual direction:** Tech Utility
-- **Tokens origin:** Tech Utility reference scale (HEX + OKLch computed)
+- **Tokens origin:** Canonical brand palette (HEX + OKLch computed)
 
 ## 2. Color System
 
 | Role | HEX | OKLch | Use |
 |------|-----|-------|-----|
-| Primary | `#0ea5e9` | `oklch(68.5% 0.148 237.3)` | CTA, links, focus |
-| Secondary | `#1e293b` | `oklch(27.9% 0.037 260.0)` | Surfaces secundarias |
-| Accent | `#22d3ee` | `oklch(79.7% 0.134 211.5)` | Highlights |
-| Background | `#090d16` | `oklch(16.0% 0.020 265.6)` | Body |
-| Surface | `#111827` | `oklch(21.0% 0.032 264.7)` | Cards |
-| Border | `#263244` | `oklch(31.5% 0.036 258.3)` | Divisores |
-| Text | `#f8fafc` | `oklch(98.4% 0.003 247.9)` | Principal |
-| Text-muted | `#94a3b8` | `oklch(71.1% 0.035 256.8)` | Secundario |
+| Primary | `#2ead33` | `oklch(65.6% 0.194 143.4)` | CTA, links, focus |
+| Secondary | `#d65348` | `oklch(61.3% 0.167 27.8)` | Surfaces secundarias |
+| Accent | `#1d9bf0` | `oklch(66.7% 0.161 245.5)` | Highlights |
+| Background | `#101411` | `oklch(18.6% 0.009 153.1)` | Body |
+| Surface | `#19201b` | `oklch(23.5% 0.014 154.1)` | Cards |
+| Border | `#29352c` | `oklch(31.5% 0.023 152.6)` | Divisores |
+| Text | `#f2f6f3` | `oklch(96.9% 0.006 153.8)` | Principal |
+| Text-muted | `#8fa193` | `oklch(69.1% 0.029 152.1)` | Secundario |
 | Success | `#22c55e` | `oklch(72.3% 0.192 149.6)` | OK |
 | Warning | `#f59e0b` | `oklch(76.9% 0.165 70.1)` | Aviso |
 | Error | `#ef4444` | `oklch(63.7% 0.208 25.3)` | Error |

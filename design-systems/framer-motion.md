@@ -5,20 +5,20 @@
 - **Catalog ID:** `framer-motion`
 - **Category:** Animation
 - **Visual direction:** Modern Minimal
-- **Tokens origin:** Modern Minimal reference scale (HEX + OKLch computed)
+- **Tokens origin:** Canonical brand palette (HEX + OKLch computed)
 
 ## 2. Color System
 
 | Role | HEX | OKLch | Use |
 |------|-----|-------|-----|
-| Primary | `#18181b` | `oklch(21.0% 0.006 285.9)` | CTA, links, focus |
-| Secondary | `#f4f4f5` | `oklch(96.7% 0.001 286.4)` | Surfaces secundarias |
-| Accent | `#2563eb` | `oklch(54.6% 0.215 262.9)` | Highlights |
-| Background | `#ffffff` | `oklch(100.0% 0.000 89.9)` | Body |
-| Surface | `#fafafa` | `oklch(98.5% 0.000 89.9)` | Cards |
-| Border | `#e4e4e7` | `oklch(92.0% 0.004 286.3)` | Divisores |
-| Text | `#09090b` | `oklch(14.1% 0.004 285.8)` | Principal |
-| Text-muted | `#71717a` | `oklch(55.2% 0.014 285.9)` | Secundario |
+| Primary | `#ff0080` | `oklch(64.5% 0.260 2.5)` | CTA, links, focus |
+| Secondary | `#7928ca` | `oklch(49.1% 0.228 300.4)` | Surfaces secundarias |
+| Accent | `#0070f3` | `oklch(57.3% 0.214 258.2)` | Highlights |
+| Background | `#09090b` | `oklch(14.1% 0.004 285.8)` | Body |
+| Surface | `#141418` | `oklch(19.3% 0.008 285.6)` | Cards |
+| Border | `#27272a` | `oklch(27.4% 0.005 286.0)` | Divisores |
+| Text | `#fafafa` | `oklch(98.5% 0.000 89.9)` | Principal |
+| Text-muted | `#9ca3af` | `oklch(71.4% 0.019 261.3)` | Secundario |
 | Success | `#22c55e` | `oklch(72.3% 0.192 149.6)` | OK |
 | Warning | `#f59e0b` | `oklch(76.9% 0.165 70.1)` | Aviso |
 | Error | `#ef4444` | `oklch(63.7% 0.208 25.3)` | Error |

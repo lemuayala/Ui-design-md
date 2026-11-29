@@ -5,20 +5,20 @@
 - **Catalog ID:** `chakra`
 - **Category:** Library
 - **Visual direction:** Modern Minimal
-- **Tokens origin:** Modern Minimal reference scale (HEX + OKLch computed)
+- **Tokens origin:** Canonical brand palette (HEX + OKLch computed)
 
 ## 2. Color System
 
 | Role | HEX | OKLch | Use |
 |------|-----|-------|-----|
-| Primary | `#18181b` | `oklch(21.0% 0.006 285.9)` | CTA, links, focus |
-| Secondary | `#f4f4f5` | `oklch(96.7% 0.001 286.4)` | Surfaces secundarias |
-| Accent | `#2563eb` | `oklch(54.6% 0.215 262.9)` | Highlights |
+| Primary | `#319795` | `oklch(61.9% 0.091 193.2)` | CTA, links, focus |
+| Secondary | `#2c7a7b` | `oklch(53.3% 0.075 196.3)` | Surfaces secundarias |
+| Accent | `#805ad5` | `oklch(56.9% 0.181 294.1)` | Highlights |
 | Background | `#ffffff` | `oklch(100.0% 0.000 89.9)` | Body |
-| Surface | `#fafafa` | `oklch(98.5% 0.000 89.9)` | Cards |
-| Border | `#e4e4e7` | `oklch(92.0% 0.004 286.3)` | Divisores |
-| Text | `#09090b` | `oklch(14.1% 0.004 285.8)` | Principal |
-| Text-muted | `#71717a` | `oklch(55.2% 0.014 285.9)` | Secundario |
+| Surface | `#f7fafc` | `oklch(98.3% 0.004 236.5)` | Cards |
+| Border | `#e2e8f0` | `oklch(92.9% 0.013 255.5)` | Divisores |
+| Text | `#1a202c` | `oklch(24.3% 0.025 264.0)` | Principal |
+| Text-muted | `#718096` | `oklch(59.6% 0.038 257.9)` | Secundario |
 | Success | `#22c55e` | `oklch(72.3% 0.192 149.6)` | OK |
 | Warning | `#f59e0b` | `oklch(76.9% 0.165 70.1)` | Aviso |
 | Error | `#ef4444` | `oklch(63.7% 0.208 25.3)` | Error |

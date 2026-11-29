@@ -5,20 +5,20 @@
 - **Catalog ID:** `render`
 - **Category:** Hosting
 - **Visual direction:** Tech Utility
-- **Tokens origin:** Tech Utility reference scale (HEX + OKLch computed)
+- **Tokens origin:** Canonical brand palette (HEX + OKLch computed)
 
 ## 2. Color System
 
 | Role | HEX | OKLch | Use |
 |------|-----|-------|-----|
-| Primary | `#0ea5e9` | `oklch(68.5% 0.148 237.3)` | CTA, links, focus |
-| Secondary | `#1e293b` | `oklch(27.9% 0.037 260.0)` | Surfaces secundarias |
-| Accent | `#22d3ee` | `oklch(79.7% 0.134 211.5)` | Highlights |
-| Background | `#090d16` | `oklch(16.0% 0.020 265.6)` | Body |
-| Surface | `#111827` | `oklch(21.0% 0.032 264.7)` | Cards |
-| Border | `#263244` | `oklch(31.5% 0.036 258.3)` | Divisores |
-| Text | `#f8fafc` | `oklch(98.4% 0.003 247.9)` | Principal |
-| Text-muted | `#94a3b8` | `oklch(71.1% 0.035 256.8)` | Secundario |
+| Primary | `#46e3b7` | `oklch(82.4% 0.144 170.0)` | CTA, links, focus |
+| Secondary | `#8b5cf6` | `oklch(60.6% 0.219 292.7)` | Surfaces secundarias |
+| Accent | `#38bdf8` | `oklch(75.4% 0.139 232.7)` | Highlights |
+| Background | `#0e0f14` | `oklch(17.0% 0.011 276.3)` | Body |
+| Surface | `#171922` | `oklch(21.6% 0.018 275.0)` | Cards |
+| Border | `#272b38` | `oklch(29.1% 0.024 271.5)` | Divisores |
+| Text | `#f5f6fa` | `oklch(97.4% 0.005 275.0)` | Principal |
+| Text-muted | `#9499ad` | `oklch(68.6% 0.030 274.5)` | Secundario |
 | Success | `#22c55e` | `oklch(72.3% 0.192 149.6)` | OK |
 | Warning | `#f59e0b` | `oklch(76.9% 0.165 70.1)` | Aviso |
 | Error | `#ef4444` | `oklch(63.7% 0.208 25.3)` | Error |

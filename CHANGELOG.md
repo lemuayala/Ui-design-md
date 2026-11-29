@@ -2,6 +2,17 @@
 
 All notable changes to **UIForge (`Ui-design-md`)** are documented in this file.
 
+## [0.5.0] - 2026-11-28
+
+### Added
+
+- **1-Click WCAG 2.1 AA OKLch Auto-Fix (`ensureContrastOklch`)**: Binary-search lightness solver in `lib/color.ts` wired to **Auto-Fix AA** buttons in `RightPanel` and `SpecPanel` whenever `Primary/Bg` drops below `4.5:1`.
+- **Tailwind v4 `@theme` & W3C Design Tokens JSON Exports**: New token format switcher (`:root CSS`, `Tailwind v4 @theme`, `W3C JSON`) in `SpecPanel` (`lib/token-exports.ts`).
+- **Project Profile `localStorage` Persistence**: Saves `techStack`, `brandName`, `tone`, `iconLibrary`, `brandKeywords`, and `wallpaper` across reloads (`uiforge-profile-v1`).
+- **Expanded Brand Catalog & `glass-ui` Ecosystem Bridge**: Added 60+ authentic brand HEX/OKLch overrides across the 137 `design-systems/*.md` cards and connected `@lemuayala/glass-ui-core` in `Glassmorphism` specs.
+- **Vercel Analytics, Speed Insights & Full SEO**: Wired `@vercel/analytics` + `@vercel/speed-insights`, JSON-LD `WebApplication` schema, dynamic `opengraph-image.tsx`, `sitemap.ts`, `robots.ts`, `icon.svg`, and `vercel.json`.
+- **Automated Quality & CI Pipeline**: Added ESLint 9 flat config, Vitest unit & integration test suite with `v8` coverage thresholds, `scripts/changelog-section.mjs`, and `.github/workflows/ci.yml` (`main` & `dev`).
+
 ## [0.4.3] - 2026-11-28
 
 ### Changed

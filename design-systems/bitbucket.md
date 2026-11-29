@@ -5,20 +5,20 @@
 - **Catalog ID:** `bitbucket`
 - **Category:** Devtools
 - **Visual direction:** Tech Utility
-- **Tokens origin:** Tech Utility reference scale (HEX + OKLch computed)
+- **Tokens origin:** Canonical brand palette (HEX + OKLch computed)
 
 ## 2. Color System
 
 | Role | HEX | OKLch | Use |
 |------|-----|-------|-----|
-| Primary | `#0ea5e9` | `oklch(68.5% 0.148 237.3)` | CTA, links, focus |
-| Secondary | `#1e293b` | `oklch(27.9% 0.037 260.0)` | Surfaces secundarias |
-| Accent | `#22d3ee` | `oklch(79.7% 0.134 211.5)` | Highlights |
-| Background | `#090d16` | `oklch(16.0% 0.020 265.6)` | Body |
-| Surface | `#111827` | `oklch(21.0% 0.032 264.7)` | Cards |
-| Border | `#263244` | `oklch(31.5% 0.036 258.3)` | Divisores |
-| Text | `#f8fafc` | `oklch(98.4% 0.003 247.9)` | Principal |
-| Text-muted | `#94a3b8` | `oklch(71.1% 0.035 256.8)` | Secundario |
+| Primary | `#0052cc` | `oklch(48.0% 0.201 260.5)` | CTA, links, focus |
+| Secondary | `#2684ff` | `oklch(62.8% 0.202 257.4)` | Surfaces secundarias |
+| Accent | `#36b37e` | `oklch(68.5% 0.135 160.8)` | Highlights |
+| Background | `#ffffff` | `oklch(100.0% 0.000 89.9)` | Body |
+| Surface | `#f4f5f7` | `oklch(97.0% 0.003 264.5)` | Cards |
+| Border | `#dfe1e6` | `oklch(91.0% 0.007 268.5)` | Divisores |
+| Text | `#172b4d` | `oklch(29.2% 0.068 260.4)` | Principal |
+| Text-muted | `#5e6c84` | `oklch(52.9% 0.042 261.2)` | Secundario |
 | Success | `#22c55e` | `oklch(72.3% 0.192 149.6)` | OK |
 | Warning | `#f59e0b` | `oklch(76.9% 0.165 70.1)` | Aviso |
 | Error | `#ef4444` | `oklch(63.7% 0.208 25.3)` | Error |

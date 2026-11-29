@@ -5,20 +5,20 @@
 - **Catalog ID:** `sketch`
 - **Category:** Creative
 - **Visual direction:** Modern Minimal
-- **Tokens origin:** Modern Minimal reference scale (HEX + OKLch computed)
+- **Tokens origin:** Canonical brand palette (HEX + OKLch computed)
 
 ## 2. Color System
 
 | Role | HEX | OKLch | Use |
 |------|-----|-------|-----|
-| Primary | `#18181b` | `oklch(21.0% 0.006 285.9)` | CTA, links, focus |
-| Secondary | `#f4f4f5` | `oklch(96.7% 0.001 286.4)` | Surfaces secundarias |
+| Primary | `#fdb300` | `oklch(81.6% 0.170 78.7)` | CTA, links, focus |
+| Secondary | `#ea6c00` | `oklch(67.3% 0.180 49.1)` | Surfaces secundarias |
 | Accent | `#2563eb` | `oklch(54.6% 0.215 262.9)` | Highlights |
 | Background | `#ffffff` | `oklch(100.0% 0.000 89.9)` | Body |
-| Surface | `#fafafa` | `oklch(98.5% 0.000 89.9)` | Cards |
-| Border | `#e4e4e7` | `oklch(92.0% 0.004 286.3)` | Divisores |
-| Text | `#09090b` | `oklch(14.1% 0.004 285.8)` | Principal |
-| Text-muted | `#71717a` | `oklch(55.2% 0.014 285.9)` | Secundario |
+| Surface | `#f9f9fb` | `oklch(98.3% 0.003 286.4)` | Cards |
+| Border | `#e5e6eb` | `oklch(92.6% 0.007 277.2)` | Divisores |
+| Text | `#1b1b1d` | `oklch(22.3% 0.004 286.1)` | Principal |
+| Text-muted | `#6b6c72` | `oklch(53.2% 0.009 278.5)` | Secundario |
 | Success | `#22c55e` | `oklch(72.3% 0.192 149.6)` | OK |
 | Warning | `#f59e0b` | `oklch(76.9% 0.165 70.1)` | Aviso |
 | Error | `#ef4444` | `oklch(63.7% 0.208 25.3)` | Error |

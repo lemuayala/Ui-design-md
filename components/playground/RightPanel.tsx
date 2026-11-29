@@ -17,8 +17,9 @@ import {
 import { Segmented } from '@/components/playground/Segmented'
 import { useT } from '@/lib/i18n/provider'
 import { downloadText } from '@/lib/preview-export'
+import { contrastRatio, ensureContrastOklch } from '@/lib/color'
 import { cn } from '@/lib/utils'
-import { Copy, Check, Download, RotateCcw, Sliders, X, Plus } from 'lucide-react'
+import { Copy, Check, Download, RotateCcw, Sliders, X, Plus, Wand2 } from 'lucide-react'
 
 const TECH_OPTIONS: { id: TechStack; label: string }[] = [
   { id: 'next', label: 'Next.js' },
@@ -340,11 +341,28 @@ export function RightPanel() {
             <h3 className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
               {t('panel.palette')}
             </h3>
-            {state.live.hueShift !== 0 && (
-              <span className="font-mono text-[10px] text-muted-foreground">
-                +{state.live.hueShift}° hue
-              </span>
-            )}
+            <div className="flex items-center gap-2">
+              {state.live.hueShift !== 0 && (
+                <span className="font-mono text-[10px] text-muted-foreground">
+                  +{state.live.hueShift}° hue
+                </span>
+              )}
+              {contrastRatio(resolved.primary, resolved.background) < 4.5 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const fixed = ensureContrastOklch(resolved.primary, resolved.background, 4.5)
+                    setLive('hueShift', 0)
+                    setOverride('primaryColor', fixed)
+                  }}
+                  className="inline-flex items-center gap-1 rounded-full border border-primary/35 bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary transition-colors hover:bg-primary/20 focus-ring"
+                  title="Adjust primary lightness in OKLch to pass WCAG 2.1 AA (4.5:1)"
+                >
+                  <Wand2 className="h-2.5 w-2.5" />
+                  <span>{t('actions.autoFixAa')}</span>
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="space-y-1.5">

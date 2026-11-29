@@ -451,10 +451,11 @@ Hero candidate: *"${heroHeadline}"*
 function getPresetSpecificRules(presetId: string): string {
   const rules: Record<string, string> = {
     glassmorphism: `**Preset rules — Glassmorphism**
-- All cards use \`backdrop-filter: blur(16px)\`.
+- All cards use \`backdrop-filter: blur(16px)\` with saturation \`1.4–1.6\`.
 - Surfaces are translucent (~7% white) on top of vivid gradient backgrounds.
 - Inner highlight border: \`1px solid rgba(255,255,255,.15)\`.
-- No fully opaque colored blocks.`,
+- No fully opaque colored blocks.
+- **Ecosystem bridge:** For production-ready liquid-glass React / React Native primitives & MCP specs, pair this \`DESIGN.md\` with \`@lemuayala/glass-ui-core\` (\`npx @lemuayala/glass-ui-core add\`) or \`@lemuayala/glass-ui-mcp\`.`,
     neobrutalism: `**Preset rules — Neobrutalism**
 - 2–4px solid black borders on every interactive.
 - Offset shadows without blur: \`4px 4px 0 #000\`.

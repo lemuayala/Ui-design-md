@@ -134,3 +134,52 @@ export function contrastRatio(hex1: string, hex2: string): number {
   const [hi, lo] = L1 > L2 ? [L1, L2] : [L2, L1]
   return (hi + 0.05) / (lo + 0.05)
 }
+
+/**
+ * Adjusts `fgHex` lightness in OKLch by the minimum perceptual amount needed
+ * to reach `minRatio` (default 4.5:1 WCAG AA) against `bgHex`, preserving hue.
+ */
+export function ensureContrastOklch(
+  fgHex: string,
+  bgHex: string,
+  minRatio = 4.5,
+): string {
+  if (!hexToRgb(fgHex) || !hexToRgb(bgHex)) return fgHex
+  if (contrastRatio(fgHex, bgHex) >= minRatio) return fgHex
+
+  const ok = hexToOklch(fgHex)
+  if (!ok) return fgHex
+
+  const whiteContrast = contrastRatio('#ffffff', bgHex)
+  const blackContrast = contrastRatio('#000000', bgHex)
+  const goLighter = whiteContrast >= blackContrast
+
+  const candidateAt = (t: number): string => {
+    const targetL = goLighter
+      ? ok.L + (0.985 - ok.L) * t
+      : ok.L + (0.02 - ok.L) * t
+    const chromaFade = t > 0.65 ? 1 - ((t - 0.65) / 0.35) * 0.75 : 1
+    return oklchToHex({
+      L: clamp(targetL, 0.01, 0.99),
+      C: ok.C * chromaFade,
+      h: ok.h,
+    })
+  }
+
+  let lo = 0
+  let hi = 1
+  let best = goLighter ? '#ffffff' : '#09090b'
+
+  for (let i = 0; i < 22; i++) {
+    const mid = (lo + hi) / 2
+    const hex = candidateAt(mid)
+    if (contrastRatio(hex, bgHex) >= minRatio) {
+      best = hex
+      hi = mid
+    } else {
+      lo = mid
+    }
+  }
+
+  return best
+}

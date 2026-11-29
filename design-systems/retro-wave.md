@@ -5,20 +5,20 @@
 - **Catalog ID:** `retro-wave`
 - **Category:** Theme
 - **Visual direction:** Brutalist
-- **Tokens origin:** Brutalist reference scale (HEX + OKLch computed)
+- **Tokens origin:** Canonical brand palette (HEX + OKLch computed)
 
 ## 2. Color System
 
 | Role | HEX | OKLch | Use |
 |------|-----|-------|-----|
-| Primary | `#1a1a1a` | `oklch(21.8% 0.000 89.9)` | CTA, links, focus |
-| Secondary | `#f59e0b` | `oklch(76.9% 0.165 70.1)` | Surfaces secundarias |
-| Accent | `#ef4444` | `oklch(63.7% 0.208 25.3)` | Highlights |
-| Background | `#fafaf9` | `oklch(98.5% 0.001 106.4)` | Body |
-| Surface | `#ffffff` | `oklch(100.0% 0.000 89.9)` | Cards |
-| Border | `#1a1a1a` | `oklch(21.8% 0.000 89.9)` | Divisores |
-| Text | `#1a1a1a` | `oklch(21.8% 0.000 89.9)` | Principal |
-| Text-muted | `#525252` | `oklch(43.9% 0.000 89.9)` | Secundario |
+| Primary | `#ff2a85` | `oklch(65.9% 0.246 2.4)` | CTA, links, focus |
+| Secondary | `#7b2cbf` | `oklch(48.7% 0.213 303.6)` | Surfaces secundarias |
+| Accent | `#00bbf9` | `oklch(74.3% 0.150 231.3)` | Highlights |
+| Background | `#12071f` | `oklch(16.1% 0.050 302.6)` | Body |
+| Surface | `#1f0e33` | `oklch(21.2% 0.071 301.8)` | Cards |
+| Border | `#3b1d5e` | `oklch(31.0% 0.111 301.4)` | Divisores |
+| Text | `#fdf4ff` | `oklch(97.7% 0.017 320.1)` | Principal |
+| Text-muted | `#b89ec9` | `oklch(73.7% 0.067 311.9)` | Secundario |
 | Success | `#22c55e` | `oklch(72.3% 0.192 149.6)` | OK |
 | Warning | `#f59e0b` | `oklch(76.9% 0.165 70.1)` | Aviso |
 | Error | `#ef4444` | `oklch(63.7% 0.208 25.3)` | Error |

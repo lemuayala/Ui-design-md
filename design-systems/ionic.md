@@ -5,20 +5,20 @@
 - **Catalog ID:** `ionic`
 - **Category:** Mobile UI
 - **Visual direction:** Modern Minimal
-- **Tokens origin:** Modern Minimal reference scale (HEX + OKLch computed)
+- **Tokens origin:** Canonical brand palette (HEX + OKLch computed)
 
 ## 2. Color System
 
 | Role | HEX | OKLch | Use |
 |------|-----|-------|-----|
-| Primary | `#18181b` | `oklch(21.0% 0.006 285.9)` | CTA, links, focus |
-| Secondary | `#f4f4f5` | `oklch(96.7% 0.001 286.4)` | Surfaces secundarias |
-| Accent | `#2563eb` | `oklch(54.6% 0.215 262.9)` | Highlights |
+| Primary | `#3880ff` | `oklch(62.4% 0.203 260.8)` | CTA, links, focus |
+| Secondary | `#3dc2ff` | `oklch(76.9% 0.141 233.2)` | Surfaces secundarias |
+| Accent | `#5260ff` | `oklch(57.6% 0.233 272.7)` | Highlights |
 | Background | `#ffffff` | `oklch(100.0% 0.000 89.9)` | Body |
-| Surface | `#fafafa` | `oklch(98.5% 0.000 89.9)` | Cards |
-| Border | `#e4e4e7` | `oklch(92.0% 0.004 286.3)` | Divisores |
-| Text | `#09090b` | `oklch(14.1% 0.004 285.8)` | Principal |
-| Text-muted | `#71717a` | `oklch(55.2% 0.014 285.9)` | Secundario |
+| Surface | `#f4f5f8` | `oklch(97.0% 0.004 271.4)` | Cards |
+| Border | `#e0e3e9` | `oklch(91.5% 0.009 264.5)` | Divisores |
+| Text | `#1e2023` | `oklch(24.3% 0.006 258.4)` | Principal |
+| Text-muted | `#666a73` | `oklch(52.4% 0.015 266.6)` | Secundario |
 | Success | `#22c55e` | `oklch(72.3% 0.192 149.6)` | OK |
 | Warning | `#f59e0b` | `oklch(76.9% 0.165 70.1)` | Aviso |
 | Error | `#ef4444` | `oklch(63.7% 0.208 25.3)` | Error |

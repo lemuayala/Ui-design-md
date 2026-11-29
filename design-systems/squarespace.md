@@ -5,20 +5,20 @@
 - **Catalog ID:** `squarespace`
 - **Category:** No-code
 - **Visual direction:** Soft Warm
-- **Tokens origin:** Soft Warm reference scale (HEX + OKLch computed)
+- **Tokens origin:** Canonical brand palette (HEX + OKLch computed)
 
 ## 2. Color System
 
 | Role | HEX | OKLch | Use |
 |------|-----|-------|-----|
-| Primary | `#65a30d` | `oklch(64.8% 0.175 131.7)` | CTA, links, focus |
-| Secondary | `#d6a469` | `oklch(75.2% 0.096 70.1)` | Surfaces secundarias |
-| Accent | `#dc8a50` | `oklch(70.7% 0.124 54.5)` | Highlights |
-| Background | `#fafaf7` | `oklch(98.4% 0.004 106.5)` | Body |
-| Surface | `#f5f0e8` | `oklch(95.7% 0.012 79.8)` | Cards |
-| Border | `#e2d9c8` | `oklch(88.8% 0.025 83.4)` | Divisores |
-| Text | `#1c160d` | `oklch(20.5% 0.019 77.4)` | Principal |
-| Text-muted | `#7c6d56` | `oklch(54.3% 0.039 78.3)` | Secundario |
+| Primary | `#111111` | `oklch(17.8% 0.000 89.9)` | CTA, links, focus |
+| Secondary | `#3a3a3a` | `oklch(34.8% 0.000 89.9)` | Surfaces secundarias |
+| Accent | `#a8845e` | `oklch(63.9% 0.069 67.6)` | Highlights |
+| Background | `#fbfaf8` | `oklch(98.5% 0.003 84.6)` | Body |
+| Surface | `#f2efe9` | `oklch(95.3% 0.009 84.6)` | Cards |
+| Border | `#e3ded5` | `oklch(90.2% 0.013 82.4)` | Divisores |
+| Text | `#111111` | `oklch(17.8% 0.000 89.9)` | Principal |
+| Text-muted | `#6b6760` | `oklch(51.5% 0.012 81.8)` | Secundario |
 | Success | `#22c55e` | `oklch(72.3% 0.192 149.6)` | OK |
 | Warning | `#f59e0b` | `oklch(76.9% 0.165 70.1)` | Aviso |
 | Error | `#ef4444` | `oklch(63.7% 0.208 25.3)` | Error |

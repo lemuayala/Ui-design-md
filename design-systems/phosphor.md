@@ -5,20 +5,20 @@
 - **Catalog ID:** `phosphor`
 - **Category:** Icons
 - **Visual direction:** Modern Minimal
-- **Tokens origin:** Modern Minimal reference scale (HEX + OKLch computed)
+- **Tokens origin:** Canonical brand palette (HEX + OKLch computed)
 
 ## 2. Color System
 
 | Role | HEX | OKLch | Use |
 |------|-----|-------|-----|
-| Primary | `#18181b` | `oklch(21.0% 0.006 285.9)` | CTA, links, focus |
-| Secondary | `#f4f4f5` | `oklch(96.7% 0.001 286.4)` | Surfaces secundarias |
-| Accent | `#2563eb` | `oklch(54.6% 0.215 262.9)` | Highlights |
-| Background | `#ffffff` | `oklch(100.0% 0.000 89.9)` | Body |
-| Surface | `#fafafa` | `oklch(98.5% 0.000 89.9)` | Cards |
-| Border | `#e4e4e7` | `oklch(92.0% 0.004 286.3)` | Divisores |
-| Text | `#09090b` | `oklch(14.1% 0.004 285.8)` | Principal |
-| Text-muted | `#71717a` | `oklch(55.2% 0.014 285.9)` | Secundario |
+| Primary | `#c4e456` | `oklch(86.9% 0.170 120.9)` | CTA, links, focus |
+| Secondary | `#22c55e` | `oklch(72.3% 0.192 149.6)` | Surfaces secundarias |
+| Accent | `#38bdf8` | `oklch(75.4% 0.139 232.7)` | Highlights |
+| Background | `#141513` | `oklch(19.4% 0.004 128.7)` | Body |
+| Surface | `#1f211d` | `oklch(24.4% 0.008 128.8)` | Cards |
+| Border | `#30342d` | `oklch(31.9% 0.013 131.6)` | Divisores |
+| Text | `#f4f6f0` | `oklch(97.0% 0.008 121.6)` | Principal |
+| Text-muted | `#9ca396` | `oklch(70.6% 0.020 130.3)` | Secundario |
 | Success | `#22c55e` | `oklch(72.3% 0.192 149.6)` | OK |
 | Warning | `#f59e0b` | `oklch(76.9% 0.165 70.1)` | Aviso |
 | Error | `#ef4444` | `oklch(63.7% 0.208 25.3)` | Error |

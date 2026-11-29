@@ -5,20 +5,20 @@
 - **Catalog ID:** `wix`
 - **Category:** No-code
 - **Visual direction:** Modern Minimal
-- **Tokens origin:** Modern Minimal reference scale (HEX + OKLch computed)
+- **Tokens origin:** Canonical brand palette (HEX + OKLch computed)
 
 ## 2. Color System
 
 | Role | HEX | OKLch | Use |
 |------|-----|-------|-----|
-| Primary | `#18181b` | `oklch(21.0% 0.006 285.9)` | CTA, links, focus |
-| Secondary | `#f4f4f5` | `oklch(96.7% 0.001 286.4)` | Surfaces secundarias |
-| Accent | `#2563eb` | `oklch(54.6% 0.215 262.9)` | Highlights |
+| Primary | `#116dff` | `oklch(57.8% 0.231 260.5)` | CTA, links, focus |
+| Secondary | `#0057e0` | `oklch(50.8% 0.220 261.1)` | Surfaces secundarias |
+| Accent | `#aa4dc8` | `oklch(58.9% 0.196 317.1)` | Highlights |
 | Background | `#ffffff` | `oklch(100.0% 0.000 89.9)` | Body |
-| Surface | `#fafafa` | `oklch(98.5% 0.000 89.9)` | Cards |
-| Border | `#e4e4e7` | `oklch(92.0% 0.004 286.3)` | Divisores |
-| Text | `#09090b` | `oklch(14.1% 0.004 285.8)` | Principal |
-| Text-muted | `#71717a` | `oklch(55.2% 0.014 285.9)` | Secundario |
+| Surface | `#f4f6f9` | `oklch(97.2% 0.005 258.3)` | Cards |
+| Border | `#dfe5eb` | `oklch(91.9% 0.010 247.9)` | Divisores |
+| Text | `#162d3d` | `oklch(28.6% 0.041 240.6)` | Principal |
+| Text-muted | `#597183` | `oklch(53.6% 0.040 240.9)` | Secundario |
 | Success | `#22c55e` | `oklch(72.3% 0.192 149.6)` | OK |
 | Warning | `#f59e0b` | `oklch(76.9% 0.165 70.1)` | Aviso |
 | Error | `#ef4444` | `oklch(63.7% 0.208 25.3)` | Error |

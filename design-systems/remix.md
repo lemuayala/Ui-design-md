@@ -5,20 +5,20 @@
 - **Catalog ID:** `remix`
 - **Category:** Framework
 - **Visual direction:** Tech Utility
-- **Tokens origin:** Tech Utility reference scale (HEX + OKLch computed)
+- **Tokens origin:** Canonical brand palette (HEX + OKLch computed)
 
 ## 2. Color System
 
 | Role | HEX | OKLch | Use |
 |------|-----|-------|-----|
-| Primary | `#0ea5e9` | `oklch(68.5% 0.148 237.3)` | CTA, links, focus |
-| Secondary | `#1e293b` | `oklch(27.9% 0.037 260.0)` | Surfaces secundarias |
-| Accent | `#22d3ee` | `oklch(79.7% 0.134 211.5)` | Highlights |
-| Background | `#090d16` | `oklch(16.0% 0.020 265.6)` | Body |
-| Surface | `#111827` | `oklch(21.0% 0.032 264.7)` | Cards |
-| Border | `#263244` | `oklch(31.5% 0.036 258.3)` | Divisores |
-| Text | `#f8fafc` | `oklch(98.4% 0.003 247.9)` | Principal |
-| Text-muted | `#94a3b8` | `oklch(71.1% 0.035 256.8)` | Secundario |
+| Primary | `#3992ff` | `oklch(66.2% 0.182 255.6)` | CTA, links, focus |
+| Secondary | `#f44250` | `oklch(64.5% 0.213 21.5)` | Surfaces secundarias |
+| Accent | `#fecd35` | `oklch(86.8% 0.164 89.5)` | Highlights |
+| Background | `#121212` | `oklch(18.2% 0.000 89.9)` | Body |
+| Surface | `#1d1d1f` | `oklch(23.2% 0.004 286.1)` | Cards |
+| Border | `#2e2e33` | `oklch(30.3% 0.009 285.9)` | Divisores |
+| Text | `#f5f5f7` | `oklch(97.1% 0.003 286.4)` | Principal |
+| Text-muted | `#9a9aa2` | `oklch(68.9% 0.012 286.1)` | Secundario |
 | Success | `#22c55e` | `oklch(72.3% 0.192 149.6)` | OK |
 | Warning | `#f59e0b` | `oklch(76.9% 0.165 70.1)` | Aviso |
 | Error | `#ef4444` | `oklch(63.7% 0.208 25.3)` | Error |
