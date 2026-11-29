@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/lemuayala/Ui-design-md/security/advisories/new
+    about: Report security issues privately, not as a public issue.
+  - name: Open the Playground
+    url: https://ui-forge-play.vercel.app/play
+    about: Reproduce token or layout issues in /play and include the share URL in your report.

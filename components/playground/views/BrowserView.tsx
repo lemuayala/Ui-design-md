@@ -155,42 +155,44 @@ export function BrowserView() {
                     : 'border-border/80 bg-foreground/[0.04] text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground',
                 )}
               >
-                <Icon className="h-3 w-3 shrink-0" strokeWidth={2.2} />
-                <span className="hidden sm:inline">{label}</span>
+                <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
+                <span className="hidden sm:inline xl:hidden 2xl:inline">{label}</span>
               </button>
             )
           })}
 
           {spec && (
-            <span className="ml-2 hidden xl:inline font-mono text-[10px] text-muted-foreground/70 tabular-nums">
+            <span className="ml-1.5 hidden 2xl:inline font-mono text-[10px] text-muted-foreground/70 tabular-nums">
               {spec.width}×{spec.height} · {Math.round(scale * 100)}%
             </span>
           )}
         </div>
 
-        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+        <div className="flex shrink-0 items-center gap-1">
           <button
             type="button"
             onClick={handleDownloadHtml}
+            aria-label="Download standalone HTML"
             title="Download standalone HTML"
-            className="flex h-7 items-center gap-1 rounded-full border border-border bg-foreground/[0.04] px-2.5 text-[10.5px] font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.08] hover:text-foreground focus-ring"
+            className="flex h-7 min-w-7 items-center justify-center gap-1 rounded-full border border-border bg-foreground/[0.04] px-2 text-[10.5px] font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.08] hover:text-foreground 2xl:px-2.5 focus-ring"
           >
-            <FileCode className="h-3 w-3" />
-            <span className="hidden sm:inline">HTML</span>
+            <FileCode className="h-3.5 w-3.5 shrink-0" />
+            <span className="hidden 2xl:inline">HTML</span>
           </button>
           <button
             type="button"
             onClick={handleExportPng}
             disabled={exportingPng}
+            aria-label="Capture PNG"
             title="Capture PNG"
-            className="flex h-7 items-center gap-1 rounded-full border border-border bg-foreground/[0.04] px-2.5 text-[10.5px] font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.08] hover:text-foreground disabled:opacity-40 focus-ring"
+            className="flex h-7 min-w-7 items-center justify-center gap-1 rounded-full border border-border bg-foreground/[0.04] px-2 text-[10.5px] font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.08] hover:text-foreground disabled:opacity-40 2xl:px-2.5 focus-ring"
           >
             {exportingPng ? (
-              <Loader2 className="h-3 w-3 animate-spin" />
+              <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
             ) : (
-              <ImageDown className="h-3 w-3" />
+              <ImageDown className="h-3.5 w-3.5 shrink-0" />
             )}
-            <span className="hidden sm:inline">PNG</span>
+            <span className="hidden 2xl:inline">PNG</span>
           </button>
           <button
             type="button"

@@ -11,6 +11,7 @@ import { usePlayground, type CenterView } from '@/lib/playground-context'
 import { useAppTheme } from '@/app/providers'
 import { useI18n, useT } from '@/lib/i18n/provider'
 import { UI_TYPES } from '@/lib/ui-types'
+import { SITE } from '@/lib/config'
 import { cn } from '@/lib/utils'
 
 type MobilePanel = 'preview' | 'controls' | 'code'
@@ -255,7 +256,9 @@ export function PlaygroundLayout({ initialView }: { initialView?: CenterView } =
               lemuayala
             </a>
           </p>
-          <p className="font-mono text-[11px] text-muted-foreground">@ui-forge · v0.4.0</p>
+          <p className="font-mono text-[11px] text-muted-foreground">
+            @lemuayala/ui-forge-core · v{SITE.version}
+          </p>
         </div>
       </footer>
 

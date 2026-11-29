@@ -1,0 +1,41 @@
+name: Bug report
+description: Something in the playground, CLI, MCP server, or generated DESIGN.md / tokens is wrong.
+labels: [bug]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      options:
+        - Playground / landing (ui-forge-play.vercel.app)
+        - CLI (@lemuayala/ui-forge-core)
+        - MCP server (@lemuayala/ui-forge-mcp)
+        - Brand systems / presets catalog
+        - Generated DESIGN.md / CSS / W3C tokens
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Package version (e.g. 0.6.0) or the site version shown in the footer.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Commands, brand/preset ID, screen archetype, or a share URL from /play.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs. actual
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: Target stack (Next.js, Tailwind v4, Vue, SvelteKit), browser/OS, Node version, or MCP client.
