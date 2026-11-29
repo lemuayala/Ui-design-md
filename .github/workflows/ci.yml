@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   quality:
-    name: Lint, Typecheck, Unit Tests & Production Build
+    name: Lint, Typecheck, Unit Tests, Packages & Production Build
     runs-on: ubuntu-latest
     timeout-minutes: 12
 
@@ -43,11 +43,14 @@ jobs:
       - name: Run ESLint
         run: pnpm lint
 
-      - name: Run TypeScript typecheck
+      - name: Build workspace packages & Run TypeScript typecheck
         run: pnpm typecheck
 
-      - name: Run unit tests with coverage
+      - name: Run unit & MCP/CLI tests with coverage
         run: pnpm test:coverage
+
+      - name: Verify publishable npm tarballs (@lemuayala/ui-forge-core & @lemuayala/ui-forge-mcp)
+        run: pnpm release:pack
 
       - name: Build production Next.js app
         run: pnpm build

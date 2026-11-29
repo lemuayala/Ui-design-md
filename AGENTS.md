@@ -2,15 +2,11 @@
 
 ## Stack
 
-- Next.js 16 (App Router), React 19, TypeScript (strict), Tailwind CSS v4.3
+- pnpm Monorepo: Next.js 16 (App Router), React 19, TypeScript (strict), Tailwind CSS v4.3
+- Workspace packages (`packages/`):
+  - `packages/core/` (`@lemuayala/ui-forge-core`) — Single source of truth for presets, 24 canonical brand systems, UI archetypes, OKLch + WCAG 2.1 AA engine (`ensureContrastOklch`), 9-section `DESIGN.md` compiler, token exporters (`CSS :root`, `Tailwind v4`, `W3C JSON`), preview HTML templates, and `ui-forge` CLI (`init`, `list`, `audit`). `lib/*.ts` in the Next.js app re-exports from `@lemuayala/ui-forge-core`.
+  - `packages/mcp/` (`@lemuayala/ui-forge-mcp`) — Official stdio MCP server (`io.github.lemuayala/ui-forge`) exposing `list_design_systems`, `compile_design_md`, `export_design_tokens`, and `audit_and_fix_contrast`.
 - App-shell glass tokens in `app/globals.css` (`--gg-glass-*`, `.gg-glass`, `.gg-glass-inset`, `.gg-scroll`, `.gg-range`) — aligned with `glass-ui`
-- Core runtime modules in `lib/`:
-  - `lib/presets.ts` — 9 visual style presets (`glassmorphism`, `neobrutalism`, `minimalist`, `cyberpunk`, `corporate-saas`, `retro-80s`, `nature-organic`, `editorial`, `aurora-dark`)
-  - `lib/brand-systems.ts` — 24 interactive canonical brand design systems (*Linear, Stripe, Vercel, Anthropic, OpenAI, Apple HIG, Notion, Figma, Supabase, Spotify, Netflix, Airbnb, Shopify, GitHub Primer*, etc.)
-  - `lib/ui-types.ts` — 8 page archetypes (`landing`, `dashboard`, `ecommerce`, `auth`, `profile`, `pricing`, `blog`, `components`)
-  - `lib/color.ts` — Zero-dependency `HEX ↔ OKLab ↔ OKLch` conversion, `shiftHue()`, and WCAG 2.1 AA `contrastRatio()`
-  - `lib/prompt-generator.ts` — Token resolver (`overrides > brandSystem > preset`) + 9-section `DESIGN.md` & short prompt builder
-  - `lib/preview-html.ts` — Deterministic responsive HTML/CSS templates for all 8 page archetypes
 
 ## Adding a Page Archetype (`ui_type`)
 

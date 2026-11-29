@@ -8,6 +8,7 @@ export default defineConfig([
     'out/**',
     'build/**',
     'coverage/**',
+    'packages/*/dist/**',
     'graphify-out/**',
     'next-env.d.ts',
     '.agents/**',

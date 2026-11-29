@@ -2,6 +2,18 @@
 
 All notable changes to **UIForge (`Ui-design-md`)** are documented in this file.
 
+## [0.6.0] - 2026-11-28
+
+### Added
+
+- **Monorepo Core Package (`@lemuayala/ui-forge-core`) & Zero-Config CLI (`ui-forge`)**:
+  - Extracted the pure OKLch + WCAG 2.1 AA engine, 24 canonical Brand Design Systems, 9 Style Presets, 8 UI Archetypes, 9-section `DESIGN.md` compiler, and CSS/Tailwind v4/W3C JSON exporters into `packages/core` as a single source of truth.
+  - Added the `ui-forge` CLI (`init`, `list`, `audit`) with automatic framework detection (`next`, `tailwind`, `react`, `vue`, `svelte`, `html-css`), `--auto-fix-aa`, and `--agent-rules` (`.cursor/rules/design-system.mdc`).
+- **Official MCP Server (`@lemuayala/ui-forge-mcp`)**:
+  - Added `packages/mcp` (`io.github.lemuayala/ui-forge`) exposing `list_design_systems`, `compile_design_md`, `export_design_tokens`, and `audit_and_fix_contrast` tools plus `uiforge://catalog/systems` and `uiforge://spec/rules` resources over stdio.
+- **Interactive CLI & MCP Switcher on Landing + Release Tarball CI**:
+  - Added live `CLI` and `MCP Server` tabs on `/` and `pnpm release:pack` tarball verification in GitHub Actions CI.
+
 ## [0.5.0] - 2026-11-28
 
 ### Added
