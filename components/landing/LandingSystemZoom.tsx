@@ -1,9 +1,10 @@
 'use client'
 
 import { useCallback, useRef, type CSSProperties } from 'react'
-import { FileCode2, ShieldCheck } from 'lucide-react'
 import { useT } from '@/lib/i18n/provider'
 import { isMobileViewport, segment } from '@/lib/scroll-progress'
+import { BrandLogoMark } from '@/components/playground/TopHeader'
+import { Wallpaper, type WallpaperId } from '@/components/playground/Wallpaper'
 import { ScrollScene } from './ScrollScene'
 
 const ZOOM_END = 0.38
@@ -19,12 +20,12 @@ export interface ZoomSystemOption {
 
 interface LandingSystemZoomProps {
   systemLabel: string
-  primaryHex: string
   primaryOklch: string
   contrast: number
   radius: string
   fontName: string
   swatches: string[]
+  wallpaper: Exclude<WallpaperId, 'custom'>
   options: ZoomSystemOption[]
   activeOptionId: string
   onSelectOption: (id: string) => void
@@ -32,12 +33,12 @@ interface LandingSystemZoomProps {
 
 export function LandingSystemZoom({
   systemLabel,
-  primaryHex,
   primaryOklch,
   contrast,
   radius,
   fontName,
   swatches,
+  wallpaper,
   options,
   activeOptionId,
   onSelectOption,
@@ -45,28 +46,18 @@ export function LandingSystemZoom({
   const t = useT()
   const blurReadoutRef = useRef<HTMLSpanElement | null>(null)
   const sectionReadoutRef = useRef<HTMLSpanElement | null>(null)
-  const statusRef = useRef<HTMLSpanElement | null>(null)
   const cardRef = useRef<HTMLDivElement | null>(null)
 
-  const rawLabel = t('landing.zoom.statusRaw')
-  const compiledLabel = t('landing.zoom.statusCompiled')
+  const onProgress = useCallback((p: number) => {
+    const lite = isMobileViewport()
+    const prog = lite ? 1 : segment(p, BLUR_START, BLUR_END)
+    const px = Math.round(prog * MAX_BLUR_PX)
+    const sec = Math.max(1, Math.min(9, Math.round(1 + prog * 8)))
 
-  const onProgress = useCallback(
-    (p: number) => {
-      const lite = isMobileViewport()
-      const prog = lite ? 1 : segment(p, BLUR_START, BLUR_END)
-      const px = Math.round(prog * MAX_BLUR_PX)
-      const sec = Math.max(1, Math.min(9, Math.round(1 + prog * 8)))
-
-      if (blurReadoutRef.current) blurReadoutRef.current.textContent = `${px}px`
-      if (sectionReadoutRef.current) sectionReadoutRef.current.textContent = `§${sec}/9`
-      if (statusRef.current) {
-        statusRef.current.textContent = prog >= 0.85 ? compiledLabel : rawLabel
-      }
-      cardRef.current?.toggleAttribute('data-settled', p >= ZOOM_END)
-    },
-    [compiledLabel, rawLabel],
-  )
+    if (blurReadoutRef.current) blurReadoutRef.current.textContent = `${px}px`
+    if (sectionReadoutRef.current) sectionReadoutRef.current.textContent = `§${sec}/9`
+    cardRef.current?.toggleAttribute('data-settled', p >= ZOOM_END)
+  }, [])
 
   const chips = [
     {
@@ -77,7 +68,7 @@ export function LandingSystemZoom({
     },
     {
       k: t('landing.zoom.chip.contrast'),
-      v: `${contrast.toFixed(1)}:1 · PASS`,
+      v: `AA ${contrast.toFixed(1)}:1`,
       at: 0.82,
       place: 'gg-zoom-chip-b',
     },
@@ -114,44 +105,27 @@ export function LandingSystemZoom({
     >
       <div className="gg-zoom-pin">
         <div className="gg-zoom-title mx-auto max-w-3xl px-6 text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-foreground/[0.04] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+          <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground">
             {t('landing.zoom.eyebrow')}
           </span>
           <h2
             id="system-zoom-title"
-            className="mt-3.5 text-balance text-3xl font-bold leading-[1.06] tracking-[-0.025em] text-foreground sm:text-4xl md:text-5xl"
+            className="mt-3 text-balance text-3xl font-bold leading-[1.06] tracking-[-0.025em] text-foreground sm:text-4xl md:text-5xl"
           >
             {t('landing.zoom.title')}
           </h2>
         </div>
 
         <div className="gg-zoom-stage">
-          <div className="gg-zoom-window bg-[#0a0c12]">
-            {/* UIForge dark drafting canvas + OKLch gamut glow */}
+          <div className="gg-zoom-window">
+            {/* Exact same stage Wallpaper used inside the /play Playground */}
+            <Wallpaper id={wallpaper} />
             <div aria-hidden className="gg-zoom-shapes">
-              <div className="uf-zoom-glow-a" />
-              <div className="uf-zoom-glow-b" />
-              <div className="uf-zoom-glow-c" />
               <div className="uf-zoom-grid" />
-
-              {/* Unscoped "AI-slop" fragments behind the glass spec card */}
-              <div className="uf-chaos-frag uf-chaos-1 hidden sm:block">
-                <span className="text-amber-300/90">prompt:</span> &quot;make it modern &amp; pop&quot;
-              </div>
-              <div className="uf-chaos-frag uf-chaos-2 hidden sm:block">
-                <span className="text-rose-300/90">contrast:</span> 2.1:1 · FAIL
-              </div>
-              <div className="uf-chaos-frag uf-chaos-3 hidden sm:block">
-                bg-purple-600 shadow-2xl rounded-3xl??
-              </div>
-              <div className="uf-chaos-frag uf-chaos-4 hidden sm:block">
-                --radius: undefined · 6 fonts loaded
-              </div>
-
               <span className="gg-zoom-word">DESIGN.MD</span>
             </div>
 
-            {/* Frosted Liquid-Glass DESIGN.md Compiler Card */}
+            {/* Frosted Glass Spec Card — same calm material as Playground panels */}
             <div
               ref={cardRef}
               className="gg-zoom-card"
@@ -159,37 +133,26 @@ export function LandingSystemZoom({
               aria-label={t('landing.zoom.cardTitle')}
             >
               <div className="gg-zoom-card-body">
-                {/* Header row */}
                 <div className="flex items-center justify-between gap-2.5">
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <div
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 ring-white/25"
-                      style={{
-                        background: `linear-gradient(135deg, ${primaryHex}cc, rgba(255,255,255,0.12))`,
-                      }}
-                    >
-                      <FileCode2 className="h-4.5 w-4.5 text-white" strokeWidth={2.1} />
-                    </div>
+                    <BrandLogoMark size={32} />
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <p className="truncate font-mono text-xs font-semibold tracking-tight text-white sm:text-sm">
-                          DESIGN.md · {systemLabel}
-                        </p>
-                      </div>
-                      <p className="truncate font-mono text-[10px] text-white/70">
-                        <span ref={statusRef}>{compiledLabel}</span>
+                      <p className="truncate text-sm font-semibold tracking-tight text-white">
+                        DESIGN.md · {systemLabel}
+                      </p>
+                      <p className="truncate font-mono text-[10px] text-white/65">
+                        {t('landing.zoom.cardSub')}
                       </p>
                     </div>
                   </div>
 
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-400/20 px-2.5 py-1 font-mono text-[10px] font-semibold text-emerald-200 ring-1 ring-emerald-300/35">
-                    <ShieldCheck className="h-3 w-3" />
+                  <span className="shrink-0 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 font-mono text-[10px] font-medium text-white/90">
                     AA {contrast.toFixed(1)}:1
                   </span>
                 </div>
 
-                {/* Live Brand System quick pills inside the glass card */}
-                <div className="mt-3.5 flex flex-wrap items-center gap-1">
+                {/* Segmented pill bar matching /play TopHeader */}
+                <div className="mt-3.5 flex flex-wrap items-center gap-1 rounded-full border border-white/12 bg-black/20 p-1">
                   {options.slice(0, 4).map((opt) => {
                     const active = opt.id === activeOptionId
                     return (
@@ -197,48 +160,40 @@ export function LandingSystemZoom({
                         key={opt.id}
                         type="button"
                         onClick={() => onSelectOption(opt.id)}
-                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] transition-all ${
+                        className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
                           active
-                            ? 'bg-white/22 font-semibold text-white ring-1 ring-white/40'
-                            : 'bg-white/[0.06] text-white/70 hover:bg-white/14 hover:text-white'
+                            ? 'bg-white/18 text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22)]'
+                            : 'text-white/65 hover:text-white'
                         }`}
                       >
                         <span
                           className="h-1.5 w-1.5 rounded-full"
                           style={{ background: opt.dot }}
                         />
-                        {opt.label}
+                        <span className="truncate">{opt.label}</span>
                       </button>
                     )
                   })}
                 </div>
 
-                {/* 5 Semantic Swatches */}
-                <div className="mt-3.5 grid grid-cols-5 gap-1.5">
+                {/* Clean continuous 5-token palette bar */}
+                <div className="mt-3.5 flex h-6 w-full overflow-hidden rounded-lg ring-1 ring-white/20">
                   {swatches.map((hex, idx) => (
                     <div
                       key={`${hex}-${idx}`}
-                      className="flex flex-col gap-1 rounded-lg bg-black/25 p-1.5 ring-1 ring-white/15"
-                    >
-                      <span
-                        className="h-4 w-full rounded-[5px] ring-1 ring-white/20"
-                        style={{ background: hex }}
-                      />
-                      <span className="truncate text-center font-mono text-[9px] text-white/80">
-                        {hex}
-                      </span>
-                    </div>
+                      title={hex}
+                      className="h-full flex-1 transition-colors duration-300"
+                      style={{ background: hex }}
+                    />
                   ))}
                 </div>
 
-                {/* Live Frost + Spec Section Telemetry */}
-                <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-2.5 font-mono text-[10px] text-white/85">
+                {/* Quiet telemetry footer */}
+                <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-white/80">
                   <span className="truncate">{primaryOklch}</span>
                   <span className="tabular-nums text-white/90">
-                    glass <span ref={blurReadoutRef}>{MAX_BLUR_PX}px</span> ·{' '}
-                    <span ref={sectionReadoutRef} className="text-amber-200">
-                      §9/9
-                    </span>
+                    blur <span ref={blurReadoutRef}>{MAX_BLUR_PX}px</span> ·{' '}
+                    <span ref={sectionReadoutRef}>§9/9</span>
                   </span>
                 </div>
               </div>
@@ -252,7 +207,7 @@ export function LandingSystemZoom({
               className={`gg-zoom-chip ${place}`}
               style={{ '--t': at } as CSSProperties}
             >
-              <span className="font-mono text-[10px] font-semibold tracking-wider text-muted-foreground">
+              <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
                 {k}
               </span>
               <span className="font-mono text-xs font-semibold text-foreground">{v}</span>

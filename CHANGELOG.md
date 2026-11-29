@@ -2,6 +2,15 @@
 
 All notable changes to **UIForge (`Ui-design-md`)** are documented in this file.
 
+## [0.4.3] - 2026-11-28
+
+### Changed
+
+- **Unified Playground & Landing Materiality**:
+  - Restored the original glass-refraction `BrandLogoMark` and removed multi-color amber/pink/green accents in favor of the Playground's restrained neutral-monochrome + single iOS system-blue (`--primary`) glass language.
+  - Simplified `LandingSystemZoom` so the frosted glass `DESIGN.md` card (`0px → 26px` blur) sits over the exact `<Wallpaper />` shared with `/play`, with continuous swatch bars and segmented pills.
+  - Replaced generic multi-card grids (`§01–§09` boxes and 3-column icon cards) with Playground-native interactive `gg-glass` panels: a 2-tab `DESIGN.md` / `Tokens (:root)` SpecPanel and an interactive `your-repo/` + `Claude Code / Cursor / Antigravity / v0` switcher.
+
 ## [0.4.2] - 2026-11-28
 
 ### Changed
