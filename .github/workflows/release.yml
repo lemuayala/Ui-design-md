@@ -80,8 +80,9 @@ jobs:
             elif echo "$SUBJECTS" | grep -qE "^(fix|perf|refactor)(\(.+\))?!?:"; then
               BUMP="patch"
             else
-              echo "No feat/fix/perf/refactor commits since $LAST_TAG and $CURRENT_VER is already on npm — skipping release."
-              echo "should_release=false" >> "$GITHUB_OUTPUT"
+              echo "No feat/fix/perf/refactor commits since $LAST_TAG and $CURRENT_VER is already on npm — ensuring GitHub Release & MCP Registry for $CURRENT_VER."
+              echo "version=$CURRENT_VER" >> "$GITHUB_OUTPUT"
+              echo "should_release=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
           else
