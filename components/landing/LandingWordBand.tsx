@@ -2,8 +2,8 @@
 
 import { ScrollScene } from './ScrollScene'
 
-const TOP = ['OKLch', 'Tokens', 'Presets', 'WCAG AA', 'DESIGN.md']
-const BOTTOM = ['Next.js', 'Tailwind v4', 'Claude Code', 'Cursor', 'Antigravity']
+const TOP = ['DESIGN.md', 'OKLch Gamut', '24 Brand Systems', 'WCAG 2.1 AA', ':root CSS']
+const BOTTOM = ['Linear', 'Stripe', 'Anthropic', 'Apple HIG', 'Vercel', 'Supabase']
 
 function Row({ words, className }: { words: string[]; className: string }) {
   const all = [...words, ...words, ...words]

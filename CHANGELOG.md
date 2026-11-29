@@ -2,6 +2,16 @@
 
 All notable changes to **UIForge (`Ui-design-md`)** are documented in this file.
 
+## [0.4.2] - 2026-11-28
+
+### Changed
+
+- **Distinct UIForge Landing Personality**:
+  - Replaced the centered `glass-ui` hero layout with an **Editorial Split Hero + Live Brand DNA Inspector** synced across the entire page (`Linear`, `Anthropic`, `Glassmorphism`, `Stripe`, `Vercel`, `Neobrutalism`), new isometric 3-plate `BrandLogoMark`, dual-cadence CAD blueprint grid, and UIForge's Amber-Indigo-Emerald gamut palette.
+  - Re-authored `LandingSystemZoom` so the frosted liquid-glass card (`0px → 26px` blur) compiles a live **`DESIGN.md · Glass Spec`** (`§1/9 → §9/9` spec lock, 5-swatch OKLch bar, interactive brand pills, and WCAG AA badge) over unscoped prompt chaos instead of generic blur shapes.
+  - Added a **9-Section `DESIGN.md` Blueprint Matrix (`§01`–`§09`)** alongside the live Markdown inspector and a horizontal Compiler CTA banner.
+- **Developer-Natural Spanish (`ES`) Terminology**: Preserved standard developer terms in English (`Design systems`, `Brand Systems`, `Presets`, `Tokens`, `Preview`, `Wallpaper`, `Hue Shift`, `Font Scale`, `Radius`, `Motion`, `Light`/`Dark`/`System`, `Pricing`, `Profile`, `Components`) instead of literal translations like *"Sistemas de diseño"* or *"Rotación de matiz"*.
+
 ## [0.4.1] - 2026-11-28
 
 ### Added

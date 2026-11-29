@@ -27,13 +27,35 @@ export function BrandLogoMark({ size = 28 }: { size?: number }) {
     <div
       aria-hidden
       style={{ width: size, height: size }}
-      className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-[9px] border border-border bg-foreground/[0.04] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.18)]"
+      className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-[9px] border border-border bg-foreground/[0.05] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16)]"
     >
-      <span
-        className="absolute -bottom-1 -right-1 h-4 w-4 rounded-full opacity-90 blur-[2px]"
-        style={{ background: 'linear-gradient(135deg, #0a84ff, #38f9d7)' }}
-      />
-      <span className="relative h-3.5 w-3.5 rounded-[4px] border border-foreground/25 bg-background/65 backdrop-blur-md" />
+      <svg
+        viewBox="0 0 24 24"
+        className="h-[72%] w-[72%]"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        {/* Bottom token plate — Forge Amber */}
+        <path
+          d="M12 15.2L4.5 11.4L12 7.6L19.5 11.4L12 15.2Z"
+          fill="#f59e0b"
+          fillOpacity="0.88"
+          transform="translate(0 3.6)"
+        />
+        {/* Middle token plate — Linear Indigo */}
+        <path
+          d="M12 15.2L4.5 11.4L12 7.6L19.5 11.4L12 15.2Z"
+          fill="#6366f1"
+          fillOpacity="0.9"
+          transform="translate(0 0.4)"
+        />
+        {/* Top frosted glass spec plate */}
+        <path
+          d="M12 12.2L4.5 8.4L12 4.6L19.5 8.4L12 12.2Z"
+          fill="currentColor"
+          fillOpacity="0.92"
+        />
+      </svg>
     </div>
   )
 }

@@ -3,16 +3,16 @@ export function AppBackground() {
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
       <div className="absolute inset-0 bg-background" />
       <div
-        className="gg-orb absolute -top-40 -left-40 h-[36rem] w-[36rem] rounded-full opacity-15 blur-3xl dark:opacity-35"
-        style={{ background: 'radial-gradient(circle at center, #0a84ff 0%, transparent 65%)' }}
+        className="gg-orb absolute -top-40 -left-40 h-[36rem] w-[36rem] rounded-full opacity-12 blur-3xl dark:opacity-24"
+        style={{ background: 'radial-gradient(circle at center, #6366f1 0%, transparent 65%)' }}
       />
       <div
-        className="gg-orb gg-orb-2 absolute top-1/3 -right-40 h-[34rem] w-[34rem] rounded-full opacity-10 blur-3xl dark:opacity-22"
-        style={{ background: 'radial-gradient(circle at center, #38f9d7 0%, transparent 65%)' }}
+        className="gg-orb gg-orb-2 absolute top-1/3 -right-40 h-[34rem] w-[34rem] rounded-full opacity-10 blur-3xl dark:opacity-18"
+        style={{ background: 'radial-gradient(circle at center, #f59e0b 0%, transparent 65%)' }}
       />
       <div
-        className="gg-orb gg-orb-3 absolute -bottom-40 left-1/4 h-[40rem] w-[40rem] rounded-full opacity-10 blur-3xl dark:opacity-20"
-        style={{ background: 'radial-gradient(circle at center, #ff7a59 0%, transparent 65%)' }}
+        className="gg-orb gg-orb-3 absolute -bottom-40 left-1/4 h-[40rem] w-[40rem] rounded-full opacity-8 blur-3xl dark:opacity-16"
+        style={{ background: 'radial-gradient(circle at center, #10b981 0%, transparent 65%)' }}
       />
       <div
         className="absolute inset-0 opacity-0 mix-blend-overlay dark:opacity-[0.04]"
