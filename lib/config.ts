@@ -5,7 +5,12 @@
 export const SITE = {
   name: 'UIForge',
   tagline: 'Design Systems & DESIGN.md Compiler for AI Agents',
-  version: '0.5.0',
+  version: '0.6.0',
+} as const
+
+export const NPM_PACKAGES = {
+  core: '@lemuayala/ui-forge-core',
+  mcp: '@lemuayala/ui-forge-mcp',
 } as const
 
 /** Canonical site URL for SEO, Open Graph, and sitemap. Override via NEXT_PUBLIC_SITE_URL in Vercel. */

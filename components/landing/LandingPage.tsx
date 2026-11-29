@@ -60,7 +60,7 @@ const SHOWCASE_SYSTEMS: ShowcaseChoice[] = [
 ]
 
 const SHOWCASE_SCREENS = ['dashboard', 'landing', 'pricing', 'auth'] as const
-type AgentTabId = 'claude' | 'cursor' | 'antigravity' | 'v0'
+type AgentTabId = 'cli' | 'mcp' | 'claude' | 'cursor' | 'antigravity' | 'v0'
 
 const delay = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties
 
@@ -73,7 +73,7 @@ export function LandingPage() {
   const [screenId, setScreenId] = useState<(typeof SHOWCASE_SCREENS)[number]>('dashboard')
   const [wp, setWp] = useState<Exclude<WallpaperId, 'custom'>>('aurora')
   const [specTab, setSpecTab] = useState<'design-md' | 'tokens'>('design-md')
-  const [agentTab, setAgentTab] = useState<AgentTabId>('claude')
+  const [agentTab, setAgentTab] = useState<AgentTabId>('cli')
   const [copiedSpec, setCopiedSpec] = useState(false)
   const [copiedAgent, setCopiedAgent] = useState(false)
 
@@ -195,6 +195,21 @@ export function LandingPage() {
   }, [screenId, selectedSys, wp])
 
   const agentSnippet = useMemo(() => {
+    const sysFlag =
+      selectedSys.kind === 'brand'
+        ? `--brand ${selectedSys.id}`
+        : `--preset ${selectedSys.id}`
+    if (agentTab === 'cli') {
+      return `# Zero-Config CLI — detects framework & writes DESIGN.md + tokens.css
+npx @lemuayala/ui-forge-core init ${sysFlag} --ui ${screenId} --tokens tailwind-v4 --auto-fix-aa --agent-rules`
+    }
+    if (agentTab === 'mcp') {
+      return `# Official MCP Server (@lemuayala/ui-forge-mcp)
+claude mcp add ui-forge -- npx -y @lemuayala/ui-forge-mcp
+
+# Or add to .cursor/mcp.json / mcp_config.json:
+{ "mcpServers": { "ui-forge": { "command": "npx", "args": ["-y", "@lemuayala/ui-forge-mcp"] } } }`
+    }
     if (agentTab === 'claude') {
       return `# Terminal — Claude Code
 claude "Read @DESIGN.md and build the ${screenId} view in app/${screenId}/page.tsx using exact OKLch tokens (${tokens.primary}), ${headingFontShort} typography, and ${tokens.radius} radius."`
@@ -207,19 +222,19 @@ Radius: ${tokens.radius} · Contrast floor: WCAG AA (${textContrast.toFixed(1)}:
     }
     if (agentTab === 'antigravity') {
       return `# AGENTS.md / Prompt
-Usa @DESIGN.md (${selectedSys.label}) y skills/_manifest.md como fuente de verdad.
+Usa @DESIGN.md (${selectedSys.label}) y @lemuayala/ui-forge-mcp como fuente de verdad.
 Respeta tokens semánticos (:root), matriz de 9 estados y contraste AA.`
     }
     return quickPrompt
   }, [
     agentTab,
+    selectedSys,
     screenId,
     tokens.primary,
     tokens.radius,
     headingFontShort,
     primaryOklch,
     textContrast,
-    selectedSys.label,
     quickPrompt,
   ])
 
@@ -812,6 +827,8 @@ Respeta tokens semánticos (:root), matriz de 9 estados y contraste AA.`
               <div className="flex flex-wrap items-center gap-1 rounded-full border border-border bg-foreground/[0.03] p-1">
                 {(
                   [
+                    ['cli', 'CLI'],
+                    ['mcp', 'MCP Server'],
                     ['claude', 'Claude Code'],
                     ['cursor', 'Cursor'],
                     ['antigravity', 'Antigravity'],
@@ -908,7 +925,7 @@ Respeta tokens semánticos (:root), matriz de 9 estados y contraste AA.`
       {/* Footer */}
       <footer className="relative z-10 flex flex-col items-center justify-between gap-2 border-t border-border bg-background/85 px-6 py-5 text-center sm:flex-row md:bg-background/60 md:backdrop-blur-xl">
         <p className="text-xs text-muted-foreground">
-          {t('landing.footer')} · <span className="font-mono">v0.5.0</span>
+          {t('landing.footer')} · <span className="font-mono">v0.6.0</span>
         </p>
         <p className="text-[11px] text-muted-foreground">
           {t('footer.madeBy')}{' '}

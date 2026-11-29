@@ -1,0 +1,57 @@
+{
+  "name": "@lemuayala/ui-forge-core",
+  "version": "0.6.0",
+  "description": "Deterministic DESIGN.md compiler, zero-dependency OKLch + WCAG 2.1 AA engine, 24 canonical brand design systems, 9 style presets, token exporters (CSS :root, Tailwind v4, W3C JSON), and CLI.",
+  "license": "MIT",
+  "author": "lemuayala",
+  "homepage": "https://ui-forge-play.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lemuayala/Ui-design-md.git",
+    "directory": "packages/core"
+  },
+  "keywords": [
+    "design-system",
+    "design-md",
+    "uiforge",
+    "oklch",
+    "wcag",
+    "tailwind-v4",
+    "w3c-design-tokens",
+    "ai-agents",
+    "claude-code",
+    "cursor"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "ui-forge": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./cli": {
+      "types": "./dist/cli-runner.d.ts",
+      "import": "./dist/cli-runner.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepack": "pnpm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.3"
+  }
+}
