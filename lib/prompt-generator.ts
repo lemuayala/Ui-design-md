@@ -1,12 +1,13 @@
-import type { DesignPreset, TechStack } from './presets'
+import type { ColorPalette, DesignPreset, TechStack } from './presets'
 import type { UIType } from './ui-types'
-import type { BrandTokens, LiveParameters } from './parameters'
+import type { BrandTokens, DarkMode, LiveParameters } from './parameters'
 import {
   ANIMATION_DESCRIPTIONS,
   ICON_LIBRARY_LABELS,
   SPACING_DENSITY_BASE,
   TONE_DESCRIPTIONS,
 } from './parameters'
+import { getBrandSystemById } from './brand-systems'
 import { hexToOklch, formatOklch, shiftHue, contrastRatio } from './color'
 
 // ─── Public state shape ──────────────────────────────────────────────────────
@@ -40,6 +41,8 @@ const TECH_LABELS: Record<TechStack, string> = {
 
 export interface ResolvedTokens {
   brandName: string
+  activeBrandId: string | null
+  activeBrandLabel: string | null
   primary: string
   secondary: string
   accent: string
@@ -65,45 +68,90 @@ export interface ResolvedTokens {
   hueShift: number
 }
 
-function pickRadius(state: PlaygroundState): string {
-  return state.overrides.borderRadius || state.preset.borderRadius
+export function resolveNeutralMode(
+  basePalette: Pick<ColorPalette, 'background' | 'surface' | 'text' | 'textMuted' | 'border'>,
+  mode: DarkMode,
+): Pick<ColorPalette, 'background' | 'surface' | 'text' | 'textMuted' | 'border'> {
+  if (mode === 'both') return basePalette
+
+  const okBg = hexToOklch(basePalette.background)
+  const isBaseDark = okBg ? okBg.L < 0.5 : false
+
+  if (mode === 'true') {
+    if (isBaseDark) return basePalette
+    return {
+      background: '#0b0d12',
+      surface: '#141821',
+      text: '#f5f7fb',
+      textMuted: '#9aa3b2',
+      border: '#26303f',
+    }
+  }
+
+  if (!isBaseDark) return basePalette
+  return {
+    background: '#fafbfc',
+    surface: '#ffffff',
+    text: '#0a0c10',
+    textMuted: '#5a6373',
+    border: '#e3e7ee',
+  }
 }
 
 export function resolveTokens(state: PlaygroundState): ResolvedTokens {
   const { preset, overrides, brand, live } = state
+  const activeBrand = getBrandSystemById(brand.designSystem)
+
+  const sourcePalette = activeBrand ? activeBrand.palette : preset.palette
+  const sourceFonts = activeBrand ? activeBrand.fonts : preset.fonts
+  const sourceRadius = activeBrand ? activeBrand.borderRadius : preset.borderRadius
+  const sourceShadow = activeBrand ? activeBrand.shadow : preset.shadow
 
   const primary = shiftHue(
-    overrides.primaryColor || brand.primaryColor || preset.palette.primary,
+    overrides.primaryColor || brand.primaryColor || sourcePalette.primary,
     live.hueShift,
   )
   const secondary = shiftHue(
-    overrides.secondaryColor || brand.secondaryColor || preset.palette.secondary,
+    overrides.secondaryColor || brand.secondaryColor || sourcePalette.secondary,
     live.hueShift,
   )
   const accent = shiftHue(
-    overrides.accentColor || brand.accentColor || preset.palette.accent,
+    overrides.accentColor || brand.accentColor || sourcePalette.accent,
     live.hueShift,
   )
 
+  const neutrals = resolveNeutralMode(
+    {
+      background: sourcePalette.background,
+      surface: sourcePalette.surface,
+      text: sourcePalette.text,
+      textMuted: sourcePalette.textMuted,
+      border: sourcePalette.border,
+    },
+    brand.darkMode,
+  )
+
   return {
-    brandName: brand.brandName || 'Acme',
+    brandName: brand.brandName || activeBrand?.name || 'Acme',
+    activeBrandId: activeBrand?.id ?? null,
+    activeBrandLabel: activeBrand?.name ?? null,
     primary,
     secondary,
     accent,
-    background: preset.palette.background,
-    surface: preset.palette.surface,
-    border: preset.palette.border,
-    text: preset.palette.text,
-    textMuted: preset.palette.textMuted,
+    background: neutrals.background,
+    surface: neutrals.surface,
+    border: neutrals.border,
+    text: neutrals.text,
+    textMuted: neutrals.textMuted,
     success: '#22c55e',
     warning: '#f59e0b',
     error: '#ef4444',
-    fontHeading: overrides.fontHeading || brand.headingFont || preset.fonts.heading,
-    fontBody: overrides.fontBody || brand.bodyFont || preset.fonts.body,
-    fontMono: preset.fonts.mono || 'JetBrains Mono, monospace',
+    fontHeading: overrides.fontHeading || brand.headingFont || sourceFonts.heading,
+    fontBody: overrides.fontBody || brand.bodyFont || sourceFonts.body,
+    fontMono: sourceFonts.mono || 'JetBrains Mono, monospace',
     baseUnit: SPACING_DENSITY_BASE[brand.spacingDensity],
-    radius: overrides.borderRadius || brand.borderRadius || preset.borderRadius,
-    shadow: preset.shadow,
+    radius: overrides.borderRadius || brand.borderRadius || sourceRadius,
+    shadow: sourceShadow,
     letterSpacing: preset.letterSpacing,
     lineHeight: preset.lineHeight,
     sectionSpacing: live.sectionSpacing,
@@ -130,6 +178,7 @@ function aaCheck(fg: string, bg: string, threshold = 4.5): string {
 export function generatePrompt(state: PlaygroundState): string {
   const t = resolveTokens(state)
   const { preset, uiType, techStack, brand } = state
+  const activeBrand = getBrandSystemById(brand.designSystem)
 
   const heroHeadline = brand.brandKeywords.length
     ? `Build ${brand.brandKeywords[0] ?? 'modern'} products that ${brand.brandKeywords[1] ?? 'deliver'}.`
@@ -141,12 +190,50 @@ export function generatePrompt(state: PlaygroundState): string {
 
   const darkLine =
     brand.darkMode === 'both'
-      ? 'Both light and dark themes required (auto switch via `prefers-color-scheme` + manual toggle).'
+      ? 'Both light and dark themes required (auto switch via `prefers-color-scheme` + `.dark` class toggle).'
       : brand.darkMode === 'true'
         ? 'Dark theme only.'
         : 'Light theme only.'
 
-  return `# DESIGN.md — ${t.brandName} · ${uiType.name} · ${preset.name}
+  const styleTitle = activeBrand ? `${activeBrand.name} (${preset.name})` : preset.name
+  const summaryQuote = activeBrand
+    ? `${activeBrand.tagline} — Base preset: ${preset.name}.`
+    : preset.description
+
+  const brandRulesSection = activeBrand
+    ? `\n**Brand system rules — ${activeBrand.name}**\n${activeBrand.rules.map((r) => `- ${r}`).join('\n')}\n`
+    : ''
+
+  const surfaceHex =
+    typeof t.surface === 'string' && t.surface.startsWith('#') ? t.surface : t.background
+  const borderHex =
+    typeof t.border === 'string' && t.border.startsWith('#') ? t.border : '#e5e5e5'
+  const mutedHex =
+    typeof t.textMuted === 'string' && t.textMuted.startsWith('#') ? t.textMuted : '#737373'
+
+  const isCurrentDark = (hexToOklch(t.background)?.L ?? 0.9) < 0.5
+  const companionBlock =
+    brand.darkMode === 'both'
+      ? isCurrentDark
+        ? `
+[data-theme="light"] {
+  --color-bg: #fafbfc;
+  --color-surface: #ffffff;
+  --color-border: #e3e7ee;
+  --color-fg: #0a0c10;
+  --color-fg-muted: #5a6373;
+}`
+        : `
+.dark, [data-theme="dark"] {
+  --color-bg: #0b0d12;
+  --color-surface: #141821;
+  --color-border: #26303f;
+  --color-fg: #f5f7fb;
+  --color-fg-muted: #9aa3b2;
+}`
+      : ''
+
+  return `# DESIGN.md — ${t.brandName} · ${uiType.name} · ${styleTitle}
 
 ## 1. Meta
 - **Brand:** ${t.brandName}
@@ -158,10 +245,10 @@ export function generatePrompt(state: PlaygroundState): string {
 - **Dark mode:** ${darkLine}
 - **Animation:** ${brand.animationLevel} — ${ANIMATION_DESCRIPTIONS[brand.animationLevel]}
 - **Icon library:** ${ICON_LIBRARY_LABELS[brand.iconLibrary]}
-- **Source design-system:** ${brand.designSystem ?? 'custom (preset = ' + preset.id + ')'}
+- **Source design-system:** ${activeBrand ? `${activeBrand.name} (\`${activeBrand.id}\`)` : `custom (preset = \`${preset.id}\`)`}
 - **Brand keywords:** ${brand.brandKeywords.length ? brand.brandKeywords.map((k) => `\`${k}\``).join(', ') : '—'}
 
-> ${preset.description}
+> ${summaryQuote}
 
 ---
 
@@ -173,10 +260,10 @@ ${colorRow('Primary', t.primary, 'CTAs · links · focus ring')}
 ${colorRow('Secondary', t.secondary, 'Surfaces · secondary badges')}
 ${colorRow('Accent', t.accent, 'Highlights · micro-CTAs')}
 ${colorRow('Background', t.background, 'Body')}
-${colorRow('Surface', typeof t.surface === 'string' && t.surface.startsWith('#') ? t.surface : t.background, 'Cards · panels')}
-${colorRow('Border', typeof t.border === 'string' && t.border.startsWith('#') ? t.border : '#e5e5e5', 'Dividers · inputs')}
+${colorRow('Surface', surfaceHex, 'Cards · panels')}
+${colorRow('Border', borderHex, 'Dividers · inputs')}
 ${colorRow('Text', t.text, 'Foreground principal')}
-${colorRow('Text-muted', typeof t.textMuted === 'string' && t.textMuted.startsWith('#') ? t.textMuted : '#737373', 'Secondary text')}
+${colorRow('Text-muted', mutedHex, 'Secondary text')}
 ${colorRow('Success', t.success, 'Positive state')}
 ${colorRow('Warning', t.warning, 'Warning state')}
 ${colorRow('Error', t.error, 'Destructive state')}
@@ -231,16 +318,16 @@ ${colorRow('Error', t.error, 'Destructive state')}
   - \`md\`: \`0 4px 8px rgba(0,0,0,.08)\`
   - \`lg\`: \`0 12px 24px rgba(0,0,0,.10)\`
   - \`xl\`: \`0 24px 48px rgba(0,0,0,.12)\`
-- **Preset shadow override:** \`${t.shadow}\`
+- **Active shadow token:** \`${t.shadow}\`
 
 ---
 
-## 6. Components (minimum for *${uiType.name}*)
+## 6. Components (mínimos para *${uiType.name}*)
 
 ${tonedComponents}
 
 For every component declare anatomy, props/variants, and the 9-state matrix in §7.
-
+${brandRulesSection}
 ${getPresetSpecificRules(preset.id)}
 
 ---
@@ -255,9 +342,9 @@ ${getPresetSpecificRules(preset.id)}
 | Active | translateY(1px) o scale(0.98) |
 | Disabled | opacity .5, cursor not-allowed, aria-disabled="true" |
 | Loading | spinner inline + aria-busy="true" |
-| Empty | SVG illustration + message + primary CTA |
-| Error | border error, icon, red helper, role="alert" |
-| Success | toast 4s + check icon |
+| Empty | ilustración SVG + mensaje + CTA primaria |
+| Error | border error, icono, helper rojo, role="alert" |
+| Success | toast 4s + icono check |
 
 ---
 
@@ -266,11 +353,11 @@ ${getPresetSpecificRules(preset.id)}
 - Mobile-first breakpoints: 375 → 640 → 768 → 1024 → 1280
 - All interactive targets: ≥ 44 × 44 px
 - Focus visible on every interactive (keyboard + mouse)
-- Screen reader: aria-label on icon-only buttons · aria-expanded on collapsibles · role="alert" on critical toasts
-- Images: meaningful alt text · decorative alt=""
-- Forms: every input with \`<label>\` or \`aria-label\` · errors with \`aria-describedby\`
-- Motion: respect \`@media (prefers-reduced-motion: reduce)\`
-- Color: never as the sole carrier of information (icon + text)
+- Screen reader: aria-label en botones icon-only · aria-expanded en collapsibles · role="alert" en toasts críticos
+- Images: meaningful alt text · decorativas alt=""
+- Forms: cada input con \`<label>\` o \`aria-label\` · errores con \`aria-describedby\`
+- Motion: respetar \`@media (prefers-reduced-motion: reduce)\`
+- Color: nunca como único portador de información (icono + texto)
 
 ---
 
@@ -284,10 +371,10 @@ ${getPresetSpecificRules(preset.id)}
   --color-secondary: ${t.secondary};
   --color-accent: ${t.accent};
   --color-bg: ${t.background};
-  --color-surface: ${typeof t.surface === 'string' && t.surface.startsWith('#') ? t.surface : '#ffffff'};
-  --color-border: ${typeof t.border === 'string' && t.border.startsWith('#') ? t.border : '#e5e5e5'};
+  --color-surface: ${surfaceHex};
+  --color-border: ${borderHex};
   --color-fg: ${t.text};
-  --color-fg-muted: ${typeof t.textMuted === 'string' && t.textMuted.startsWith('#') ? t.textMuted : '#737373'};
+  --color-fg-muted: ${mutedHex};
   --color-success: ${t.success};
   --color-warning: ${t.warning};
   --color-error: ${t.error};
@@ -324,7 +411,7 @@ ${getPresetSpecificRules(preset.id)}
   --motion-base: 240ms;
   --motion-slow: 420ms;
   --easing-standard: cubic-bezier(.2,.8,.2,1);
-}
+}${companionBlock}
 \`\`\`
 
 ---
@@ -364,10 +451,11 @@ Hero candidate: *"${heroHeadline}"*
 function getPresetSpecificRules(presetId: string): string {
   const rules: Record<string, string> = {
     glassmorphism: `**Preset rules — Glassmorphism**
-- All cards use \`backdrop-filter: blur(16px)\`.
+- All cards use \`backdrop-filter: blur(16px)\` with saturation \`1.4–1.6\`.
 - Surfaces are translucent (~7% white) on top of vivid gradient backgrounds.
 - Inner highlight border: \`1px solid rgba(255,255,255,.15)\`.
-- No fully opaque colored blocks.`,
+- No fully opaque colored blocks.
+- **Ecosystem bridge:** For production-ready liquid-glass React / React Native primitives & MCP specs, pair this \`DESIGN.md\` with \`@lemuayala/glass-ui-core\` (\`npx @lemuayala/glass-ui-core add\`) or \`@lemuayala/glass-ui-mcp\`.`,
     neobrutalism: `**Preset rules — Neobrutalism**
 - 2–4px solid black borders on every interactive.
 - Offset shadows without blur: \`4px 4px 0 #000\`.
@@ -488,6 +576,9 @@ components/
 export function generateShortPrompt(state: PlaygroundState): string {
   const t = resolveTokens(state)
   const { preset, uiType, techStack, brand } = state
+  const styleDesc = t.activeBrandLabel
+    ? `${t.activeBrandLabel} brand system (${preset.name})`
+    : `${preset.name} — ${preset.tagline}`
 
-  return `Build a ${uiType.name} for ${t.brandName} in ${TECH_LABELS[techStack]}. Style: ${preset.name} — ${preset.tagline} Tone: ${brand.contentTone}. Density: ${brand.spacingDensity}. Animation: ${brand.animationLevel}. Dark mode: ${brand.darkMode}. Colors: primary ${t.primary}, accent ${t.accent}, bg ${t.background}. Font: ${t.fontHeading} headings, ${t.fontBody} body. Border-radius: ${t.radius}. Section spacing: ${t.sectionSpacing}px. Font-scale: ${t.fontScale.toFixed(2)}. Hue-shift: ${t.hueShift}°. Include: ${uiType.components.slice(0, 3).join(', ')}. ${preset.description}`
+  return `Build a ${uiType.name} for ${t.brandName} in ${TECH_LABELS[techStack]}. Style: ${styleDesc}. Tone: ${brand.contentTone}. Density: ${brand.spacingDensity}. Animation: ${brand.animationLevel}. Dark mode: ${brand.darkMode}. Colors: primary ${t.primary}, accent ${t.accent}, bg ${t.background}, text ${t.text}. Font: ${t.fontHeading} headings, ${t.fontBody} body. Border-radius: ${t.radius}. Section spacing: ${t.sectionSpacing}px. Font-scale: ${t.fontScale.toFixed(2)}. Hue-shift: ${t.hueShift}°. Include: ${uiType.components.slice(0, 4).join(', ')}.`
 }

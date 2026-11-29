@@ -5,28 +5,26 @@
 - **Catalog ID:** `vitest`
 - **Category:** Testing
 - **Visual direction:** Tech Utility
-- **Source:** plantilla generada Ui-design-md (tokens de referencia; validar con marca).
+- **Tokens origin:** Canonical brand palette (HEX + OKLch computed)
 
 ## 2. Color System
 
 | Role | HEX | OKLch | Use |
 |------|-----|-------|-----|
-| Primary | `#0ea5e9` | *(derivar)* | CTA, links, focus |
-| Secondary | `#1e293b` | *(derivar)* | Surfaces secundarias |
-| Accent | `#22d3ee` | *(derivar)* | Highlights |
-| Background | `#020617` | *(derivar)* | Body |
-| Surface | `#0f172a` | *(derivar)* | Cards |
-| Border | `#334155` | *(derivar)* | Divisores |
-| Text | `#f8fafc` | *(derivar)* | Principal |
-| Text-muted | `#94a3b8` | *(derivar)* | Secundario |
-| Success | `#22c55e` | *(derivar)* | OK |
-| Warning | `#f59e0b` | *(derivar)* | Aviso |
-| Error | `#ef4444` | *(derivar)* | Error |
-
-> Sustituye *(derivar)* por valores `oklch()` reales (ver `lib/color.ts` en el repo).
+| Primary | `#729b1b` | `oklch(63.6% 0.154 126.8)` | CTA, links, focus |
+| Secondary | `#fcc72b` | `oklch(85.4% 0.165 87.8)` | Surfaces secundarias |
+| Accent | `#646cff` | `oklch(60.7% 0.215 275.6)` | Highlights |
+| Background | `#161714` | `oklch(20.2% 0.006 122.0)` | Body |
+| Surface | `#20221d` | `oklch(24.8% 0.010 124.9)` | Cards |
+| Border | `#31352c` | `oklch(32.2% 0.016 126.9)` | Divisores |
+| Text | `#f2f4ef` | `oklch(96.4% 0.007 124.4)` | Principal |
+| Text-muted | `#9aa092` | `oklch(69.7% 0.021 126.0)` | Secundario |
+| Success | `#22c55e` | `oklch(72.3% 0.192 149.6)` | OK |
+| Warning | `#f59e0b` | `oklch(76.9% 0.165 70.1)` | Aviso |
+| Error | `#ef4444` | `oklch(63.7% 0.208 25.3)` | Error |
 
 ## 3. Typography
-- **Heading:** Inter / system-ui, 600–800, tracking ligeramente negativo en display.
+- **Heading:** Inter / system-ui, 600–800, tracking `-0.02em` en display.
 - **Body:** Inter / system-ui, 400–500, 14–16px, line-height 1.55–1.65.
 - **Mono:** JetBrains Mono / ui-monospace para código y atajos.
 
@@ -45,9 +43,9 @@
 Matriz de 9 estados: Default, Hover, Focus-visible, Active, Disabled, Loading, Empty, Error, Success.
 
 ## 8. Accessibility
-- WCAG 2.1 AA en texto normal (4.5:1).
-- Focus visible; targets ≥ 44×44px; `prefers-reduced-motion`.
+- WCAG 2.1 AA en texto normal (4.5:1) y 3:1 en texto grande o controles UI.
+- Focus visible obligatorio; targets ≥ 44×44px; respetar `prefers-reduced-motion`.
 
 ## 9. Usage notes
-**Do:** mantener pocos acentos, tokens en variables CSS, contraste verificado.
-**Don't:** mezclar 3+ familias tipográficas; usar color como única señal.
+**Do:** mantener pocos acentos, resolver cada token vía variables CSS, verificar contraste antes de publicar.
+**Don't:** mezclar 3+ familias tipográficas; usar color como única señal de estado.

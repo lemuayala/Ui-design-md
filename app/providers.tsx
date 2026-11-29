@@ -1,34 +1,64 @@
 'use client'
 
-import type { ReactNode } from 'react'
-import { ThemeProvider } from '@/components/theme-provider'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from 'react'
 import { PlaygroundProvider } from '@/lib/playground-context'
-import { Toaster } from 'sonner'
-import { TooltipProvider } from '@/components/ui/tooltip'
+import { I18nProvider } from '@/lib/i18n/provider'
+
+type AppTheme = 'light' | 'dark'
+
+interface AppThemeContextValue {
+  theme: AppTheme
+  toggleTheme: () => void
+}
+
+const AppThemeContext = createContext<AppThemeContextValue>({
+  theme: 'dark',
+  toggleTheme: () => {},
+})
+
+export function useAppTheme() {
+  return useContext(AppThemeContext)
+}
 
 export function Providers({ children }: { children: ReactNode }) {
+  const [theme, setTheme] = useState<AppTheme>('dark')
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('uiforge-shell-theme')
+      const initial: AppTheme = saved === 'light' ? 'light' : 'dark'
+      setTheme(initial)
+      document.documentElement.classList.toggle('dark', initial === 'dark')
+    } catch {
+      document.documentElement.classList.add('dark')
+    }
+  }, [])
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => {
+      const next: AppTheme = prev === 'dark' ? 'light' : 'dark'
+      document.documentElement.classList.toggle('dark', next === 'dark')
+      try {
+        window.localStorage.setItem('uiforge-shell-theme', next)
+      } catch {
+        /* ignore */
+      }
+      return next
+    })
+  }, [])
+
   return (
-    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
-      <PlaygroundProvider>
-        <TooltipProvider delayDuration={300}>
-          {children}
-          <Toaster
-            position="top-center"
-            theme="system"
-            toastOptions={{
-              classNames: {
-                toast:
-                  'rounded-2xl border border-border !bg-card/90 !backdrop-blur-xl shadow-lg !text-foreground',
-                title: 'text-sm font-semibold tracking-tight text-foreground',
-                description: 'text-xs text-muted-foreground leading-relaxed',
-                actionButton:
-                  'rounded-full bg-primary text-primary-foreground text-xs font-semibold px-3 py-1.5',
-                cancelButton: 'rounded-full text-muted-foreground text-xs',
-              },
-            }}
-          />
-        </TooltipProvider>
-      </PlaygroundProvider>
-    </ThemeProvider>
+    <AppThemeContext.Provider value={{ theme, toggleTheme }}>
+      <I18nProvider>
+        <PlaygroundProvider>{children}</PlaygroundProvider>
+      </I18nProvider>
+    </AppThemeContext.Provider>
   )
 }

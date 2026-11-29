@@ -1,0 +1,25 @@
+/**
+ * Centralized project metadata & canonical URLs (aligned with glass-ui).
+ */
+
+export const SITE = {
+  name: 'UIForge',
+  tagline: 'Design Systems & DESIGN.md Compiler for AI Agents',
+  version: '0.5.0',
+} as const
+
+/** Canonical site URL for SEO, Open Graph, and sitemap. Override via NEXT_PUBLIC_SITE_URL in Vercel. */
+export const SITE_URL =
+  (typeof process !== 'undefined' ? process.env.NEXT_PUBLIC_SITE_URL : undefined)?.replace(
+    /\/$/,
+    '',
+  ) || 'https://ui-forge.vercel.app'
+
+export const GITHUB_REPO_URL =
+  (typeof process !== 'undefined' ? process.env.NEXT_PUBLIC_GITHUB_URL : undefined) ||
+  'https://github.com/lemuayala/Ui-design-md'
+
+export const SITE_AUTHOR = {
+  name: 'lemuayala',
+  github: 'https://github.com/lemuayala',
+} as const
