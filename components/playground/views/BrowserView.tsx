@@ -50,7 +50,7 @@ export function BrowserView() {
   } = usePlayground()
   const t = useT()
   const activeBrand = getBrandSystemById(state.brand.designSystem)
-  const [device, setDevice] = useState<Device>('desktop')
+  const [device, setDevice] = useState<Device>('full')
   const [refreshKey, setRefreshKey] = useState(0)
   const [exportingPng, setExportingPng] = useState(false)
   const [exportError, setExportError] = useState<string | null>(null)
@@ -134,10 +134,10 @@ export function BrowserView() {
         <div className="flex min-w-0 flex-1 items-center gap-1">
           {(
             [
-              { id: 'iphone' as const, label: 'iPhone', Icon: Smartphone },
-              { id: 'ipad' as const, label: 'iPad', Icon: Tablet },
-              { id: 'desktop' as const, label: 'Desktop', Icon: Monitor },
               { id: 'full' as const, label: 'Full', Icon: Maximize2 },
+              { id: 'desktop' as const, label: 'Desktop', Icon: Monitor },
+              { id: 'ipad' as const, label: 'iPad', Icon: Tablet },
+              { id: 'iphone' as const, label: 'iPhone', Icon: Smartphone },
             ] as const
           ).map(({ id, label, Icon }) => {
             const active = device === id

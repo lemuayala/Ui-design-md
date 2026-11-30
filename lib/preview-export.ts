@@ -21,28 +21,37 @@ export async function captureIframeAsPng(
   filename: string,
 ): Promise<void> {
   const doc = iframe.contentDocument
-  if (!doc?.body) throw new Error('Iframe no disponible para captura')
+  if (!doc?.documentElement || !doc.body) {
+    throw new Error('Preview iframe is not ready for capture')
+  }
 
-  const { default: html2canvas } = await import('html2canvas')
-  const canvas = await html2canvas(doc.body, {
-    useCORS: true,
+  const { domToBlob } = await import('modern-screenshot')
+  const width = Math.max(doc.documentElement.clientWidth, iframe.clientWidth || 1280)
+  const height = Math.max(
+    doc.body.scrollHeight,
+    doc.documentElement.scrollHeight,
+    doc.documentElement.clientHeight,
+    iframe.clientHeight || 800,
+  )
+
+  const blob = await domToBlob(doc.documentElement, {
     scale: 2,
-    logging: false,
-    backgroundColor: null,
+    width,
+    height,
+    fetch: {
+      requestInit: { mode: 'cors' },
+      bypassingCache: true,
+    },
   })
-  await new Promise<void>((resolve, reject) => {
-    canvas.toBlob((blob: Blob | null) => {
-      if (!blob) {
-        reject(new Error('No se pudo generar PNG'))
-        return
-      }
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = filename
-      a.click()
-      URL.revokeObjectURL(url)
-      resolve()
-    }, 'image/png')
-  })
+
+  if (!blob) {
+    throw new Error('Failed to encode PNG blob')
+  }
+
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  a.click()
+  URL.revokeObjectURL(url)
 }

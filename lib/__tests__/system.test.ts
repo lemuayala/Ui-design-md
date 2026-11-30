@@ -146,13 +146,21 @@ describe('UIForge core design system compiler', () => {
     expect(parsed.color.primary.$extensions.oklch).toContain('oklch(')
   })
 
-  it('renders deterministic responsive HTML across all 8 UI archetypes', () => {
+  it('renders deterministic responsive HTML across all 8 UI archetypes without @import in <style> or unnamed inputs', () => {
     expect(UI_TYPES.length).toBe(8)
     for (const uiType of UI_TYPES) {
       const html = buildPreviewHTML(makeState({ uiType }), 'linear-gradient(#000, #111)')
       expect(html).toContain('<!DOCTYPE html>')
       expect(html).toContain('--font-scale:')
       expect(html).toContain('uf-card')
+      expect(html).not.toContain('@import')
+
+      const doc = new DOMParser().parseFromString(html, 'text/html')
+      const fields = doc.querySelectorAll('input, select, textarea')
+      fields.forEach((el) => {
+        const hasIdOrName = Boolean(el.getAttribute('id') || el.getAttribute('name'))
+        expect(hasIdOrName).toBe(true)
+      })
     }
   })
 
