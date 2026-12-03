@@ -206,8 +206,6 @@ function baseCSS(
       : ''
 
   return `
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Playfair+Display:wght@600;700;800&family=Lora:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Libre+Baskerville:wght@400;700&display=swap');
-
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
@@ -832,15 +830,15 @@ function authHTML(state: PlaygroundState, v: ReturnType<typeof resolvedViewToken
 
         <div style="display:flex;flex-direction:column;gap:0.9rem;margin-bottom:1.25rem;">
           <div>
-            <label style="display:block;font-size:0.78rem;font-weight:600;margin-bottom:0.35rem;">Work email</label>
-            <input class="uf-input" value="alex@${esc(v.brandName.toLowerCase().replace(/[^a-z0-9]/g, '') || 'acme')}.dev" readonly />
+            <label for="uf-auth-email" style="display:block;font-size:0.78rem;font-weight:600;margin-bottom:0.35rem;">Work email</label>
+            <input id="uf-auth-email" name="email" type="email" class="uf-input" value="alex@${esc(v.brandName.toLowerCase().replace(/[^a-z0-9]/g, '') || 'acme')}.dev" readonly />
           </div>
           <div>
             <div style="display:flex;justify-content:space-between;margin-bottom:0.35rem;">
-              <label style="font-size:0.78rem;font-weight:600;">Password</label>
+              <label for="uf-auth-password" style="font-size:0.78rem;font-weight:600;">Password</label>
               <span style="font-size:0.75rem;color:var(--primary);cursor:pointer;">Reset password</span>
             </div>
-            <input type="password" class="uf-input" value="••••••••••••" readonly />
+            <input id="uf-auth-password" name="password" type="password" class="uf-input" value="••••••••••••" readonly />
           </div>
         </div>
 
@@ -888,12 +886,12 @@ function profileHTML(state: PlaygroundState, v: ReturnType<typeof resolvedViewTo
 
         <div class="uf-grid-2">
           <div>
-            <label style="display:block;font-size:0.76rem;font-weight:600;color:var(--text-muted);margin-bottom:0.35rem;">Organization Name</label>
-            <input class="uf-input" value="${esc(v.brandName)}" readonly />
+            <label for="uf-org-name" style="display:block;font-size:0.76rem;font-weight:600;color:var(--text-muted);margin-bottom:0.35rem;">Organization Name</label>
+            <input id="uf-org-name" name="orgName" class="uf-input" value="${esc(v.brandName)}" readonly />
           </div>
           <div>
-            <label style="display:block;font-size:0.76rem;font-weight:600;color:var(--text-muted);margin-bottom:0.35rem;">Primary Domain</label>
-            <input class="uf-input" value="${esc(v.brandName.toLowerCase().replace(/[^a-z0-9]/g, '') || 'acme')}.app" readonly />
+            <label for="uf-primary-domain" style="display:block;font-size:0.76rem;font-weight:600;color:var(--text-muted);margin-bottom:0.35rem;">Primary Domain</label>
+            <input id="uf-primary-domain" name="primaryDomain" class="uf-input" value="${esc(v.brandName.toLowerCase().replace(/[^a-z0-9]/g, '') || 'acme')}.app" readonly />
           </div>
         </div>
       </div>
@@ -1106,8 +1104,8 @@ function componentsHTML(state: PlaygroundState, v: ReturnType<typeof resolvedVie
         <div class="uf-card">
           <p style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:0.9rem;">Inputs &amp; Focus Ring</p>
           <div style="display:flex;flex-direction:column;gap:0.75rem;">
-            <input class="uf-input" placeholder="Standard input…" readonly />
-            <input class="uf-input" style="border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);" value="Focused token state" readonly />
+            <input id="uf-demo-input" name="demoInput" aria-label="Standard input" class="uf-input" placeholder="Standard input…" readonly />
+            <input id="uf-demo-input-focus" name="demoInputFocus" aria-label="Focused token input" class="uf-input" style="border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);" value="Focused token state" readonly />
           </div>
         </div>
 
@@ -1155,6 +1153,9 @@ export function buildPreviewHTML(state: PlaygroundState, wallpaperBg?: string): 
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Playfair+Display:wght@600;700;800&family=Lora:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Libre+Baskerville:wght@400;700&display=swap" crossorigin="anonymous" />
 <style>${baseCSS(state, v, wallpaperBg)}</style>
 </head>
 <body>${ambient}${body}</body>

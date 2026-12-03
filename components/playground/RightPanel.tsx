@@ -93,11 +93,14 @@ function RangeSlider({
 }) {
   const pct = Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100))
   const isModified = Math.abs(value - defaultValue) > 0.001
+  const inputId = `uf-range-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
 
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-medium text-muted-foreground">{label}</span>
+        <label htmlFor={inputId} className="text-[11px] font-medium text-muted-foreground">
+          {label}
+        </label>
         <div className="flex items-center gap-1.5">
           <span className="font-mono text-[11px] font-medium text-foreground tabular-nums">
             {displayValue}
@@ -116,6 +119,8 @@ function RangeSlider({
         </div>
       </div>
       <input
+        id={inputId}
+        name={inputId}
         type="range"
         min={min}
         max={max}
@@ -141,23 +146,28 @@ function ColorField({
   onChange: (v: string) => void
 }) {
   const safeHex = /^#[0-9a-fA-F]{6}$/.test(value) ? value : '#6366f1'
+  const colorId = `uf-color-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
   return (
     <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-foreground/[0.025] px-2.5 py-1.5">
-      <span className="text-xs text-muted-foreground">{label}</span>
+      <label htmlFor={colorId} className="text-xs text-muted-foreground">
+        {label}
+      </label>
       <div className="flex items-center gap-2">
         <span className="font-mono text-[11px] uppercase text-foreground/85 tabular-nums">
           {value}
         </span>
-        <label className="relative h-6 w-6 shrink-0 cursor-pointer overflow-hidden rounded-full ring-1 ring-foreground/20 transition-transform hover:scale-105">
+        <span className="relative h-6 w-6 shrink-0 cursor-pointer overflow-hidden rounded-full ring-1 ring-foreground/20 transition-transform hover:scale-105">
           <span className="absolute inset-0" style={{ background: value }} />
           <input
+            id={colorId}
+            name={colorId}
             type="color"
             value={safeHex}
             onChange={(e) => onChange(e.target.value)}
             className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
             aria-label={`${label} color`}
           />
-        </label>
+        </span>
       </div>
     </div>
   )
@@ -553,7 +563,9 @@ export function RightPanel() {
 
           {/* Keywords */}
           <div className="space-y-1.5">
-            <span className="text-[10px] text-muted-foreground">Keywords</span>
+            <label htmlFor="uf-keyword-input" className="text-[10px] text-muted-foreground">
+              Keywords
+            </label>
             {state.brand.brandKeywords.length > 0 && (
               <div className="flex flex-wrap gap-1">
                 {state.brand.brandKeywords.map((kw) => (
@@ -581,6 +593,8 @@ export function RightPanel() {
             )}
             <div className="flex items-center gap-1.5">
               <input
+                id="uf-keyword-input"
+                name="keywordInput"
                 value={kwDraft}
                 onChange={(e) => setKwDraft(e.target.value)}
                 onKeyDown={(e) => {

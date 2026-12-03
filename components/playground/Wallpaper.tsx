@@ -187,6 +187,8 @@ export function WallpaperPicker({
         <Upload className="h-3 w-3" strokeWidth={2.5} />
       </button>
       <input
+        id="uf-wallpaper-upload"
+        name="wallpaperUpload"
         ref={fileRef}
         type="file"
         accept="image/*"
