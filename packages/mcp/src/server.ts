@@ -126,7 +126,7 @@ export function createUiForgeMcpServer(): McpServer {
   const server = new McpServer(
     {
       name: 'ui-forge',
-      version: '0.6.0',
+      version: '0.6.1',
     },
     { instructions: UIFORGE_SERVER_INSTRUCTIONS },
   )

@@ -1,6 +1,6 @@
 {
   "name": "@lemuayala/ui-forge-mcp",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "mcpName": "io.github.lemuayala/ui-forge",
   "description": "Official Model Context Protocol (MCP) server for UIForge — compile deterministic 9-section DESIGN.md specs, export OKLch / Tailwind v4 / W3C tokens, and auto-fix WCAG 2.1 AA contrast across 24 canonical brand design systems.",
   "license": "MIT",

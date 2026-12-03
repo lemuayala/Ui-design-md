@@ -1,6 +1,6 @@
 {
   "name": "ui-design-md",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "private": true,
   "scripts": {
     "build:packages": "pnpm --filter @lemuayala/ui-forge-core run build && pnpm --filter @lemuayala/ui-forge-mcp run build",

@@ -1,6 +1,6 @@
 {
   "name": "@lemuayala/ui-forge-core",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Deterministic DESIGN.md compiler, zero-dependency OKLch + WCAG 2.1 AA engine, 24 canonical brand design systems, 9 style presets, token exporters (CSS :root, Tailwind v4, W3C JSON), and CLI.",
   "license": "MIT",
   "author": "lemuayala",

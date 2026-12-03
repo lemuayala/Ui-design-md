@@ -2,6 +2,14 @@
 
 All notable changes to **UIForge (`Ui-design-md`)** are documented in this file.
 
+## [0.6.1] - 2026-12-03
+
+### Changed
+
+- fix(playground): default to Full stage, fix PNG export with modern-screenshot, and resolve DevTools warnings
+- docs: add editorial README with screenshots, tech badges, and community governance docs
+- ci(release): ensure idempotent MCP Registry sync when npm version is already live
+
 ## [0.6.0] - 2026-11-28
 
 ### Added

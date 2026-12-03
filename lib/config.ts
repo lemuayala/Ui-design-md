@@ -5,7 +5,7 @@
 export const SITE = {
   name: 'UIForge',
   tagline: 'Design Systems & DESIGN.md Compiler for AI Agents',
-  version: '0.6.0',
+  version: '0.6.1',
 } as const
 
 export const NPM_PACKAGES = {
